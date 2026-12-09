@@ -14,6 +14,17 @@ Built for the Gnome Tavern hackathon. Testnet software; not affiliated with gno.
 | Test tokens | [`…/hearth/husd`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/husd), [`…/hearth/hlum`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/hlum) |
 | Math package | [`gno.land/p/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/lendmath`](https://onyx.testnets.gno.land/p/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/lendmath) |
 
+**Status (2026-12-09):** all five packages are deployed and live on `onyx-1`. `scripts/e2e.sh` has run against the testnet, covering:
+
+- faucets
+- native and GRC20 supply
+- native borrow and repay with refund
+- a second account borrowing near its limit
+- an HLUM price drop to $3.10, which pushed that account to HF 0.94
+- a liquidation that brought it back to HF 1.16
+
+You can see the results on the pool's gnoweb page.
+
 ## What you can do
 
 - **Supply** GNOT (native `ugnot`) or any GRC20 listed in the pool. You receive pool shares that grow as borrowers pay interest.
@@ -152,6 +163,8 @@ GNO_RPC=http://127.0.0.1:26657 GNO_CHAIN_ID=dev scripts/e2e.sh
 # point the web app at the local chain
 cd web && VITE_RPC=http://127.0.0.1:26657 VITE_CHAIN_ID=dev VITE_GNOWEB=http://127.0.0.1:8888 pnpm dev
 ```
+
+Keep prices fresh: borrows, withdrawals and liquidations refuse prices older than `MaxPriceAge` (3 days). On testnet, run the feeder continuously, for example `FEED_INTERVAL=1800 scripts/feeder.sh`.
 
 Deploying under a different namespace: replace `g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf` in `gno/**/gnomod.toml`, the realm sources (admin address and import paths), `web/src/config.ts` and `scripts/env.sh`. Then run `scripts/deploy.sh` and keep `scripts/feeder.sh` running.
 
