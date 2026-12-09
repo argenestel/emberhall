@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PATHS } from "../config";
+import { Banner } from "../components/Banner";
 import { HealthChip } from "../components/bits";
 import { LiquidateModal } from "../components/LiquidateModal";
 import { call } from "../lib/adena";
@@ -31,15 +32,14 @@ export function Liquidations() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Liquidations</h1>
-          <p>Anyone can liquidate an unhealthy position and keep the fee. Hearth's keeper bot checks every 25 seconds, so you have to be quick. Perp liquidations pay 0.5% of size; lending liquidations pay the market's bonus in collateral.</p>
-        </div>
-      </div>
+      <Banner art="card-health.webp" focus="50% 50%" title="Liquidations">
+        {near.length ? <>The closest of <b>{openPositions.length}</b> open perp positions is <b>{(near[0].dist * 100).toFixed(2)}%</b> from its liquidation price. </> : "No perp positions are open. "}
+        Anyone can liquidate and keep the fee: 0.5% of size on perps, the market's bonus on loans. Emberhall's keeper checks every 25 seconds, so be quick.
+      </Banner>
+
       <div className="stack">
         <div className="panel">
-          <div className="panel-head"><h3>Perp positions closest to liquidation</h3></div>
+          <div className="panel-head"><h3>Closest to the edge</h3></div>
           <div className="tbl-wrap">
             <table className="tbl num">
               <thead><tr><th>Position</th><th>Trader</th><th className="r">Size</th><th className="r">Mark</th><th className="r">Liq. price</th><th className="r">Distance</th><th className="r">Fee if liquidated</th><th /></tr></thead>
@@ -63,7 +63,7 @@ export function Liquidations() {
         </div>
 
         <div className="panel">
-          <div className="panel-head"><h3>Lending borrowers by health factor</h3></div>
+          <div className="panel-head"><h3>Borrowers by health</h3></div>
           <div className="tbl-wrap">
             <table className="tbl num">
               <thead><tr><th>Borrower</th><th className="r">Health</th><th className="r">Collateral</th><th className="r">Debt</th><th /></tr></thead>
@@ -84,7 +84,7 @@ export function Liquidations() {
         </div>
 
         <div className="panel">
-          <div className="panel-head"><h3>Recent perp liquidations</h3></div>
+          <div className="panel-head"><h3>Recently liquidated</h3></div>
           <div className="tbl-wrap">
             <table className="tbl num">
               <tbody>

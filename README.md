@@ -1,13 +1,15 @@
-# Hearth: perps and lending on gno.land
+# Emberhall: perps and lending on gno.land
 
-![Hearth](web/public/art/hero-night.webp)
+![Emberhall](web/public/art/hero-night.webp)
 
-Hearth is a perpetual futures exchange and an over-collateralized money market, both written in Gno.
+Emberhall is a perpetual futures exchange and an over-collateralized money market, both written in Gno.
 
 - **Perps:** go long or short on BTC, ETH, SOL, GNOT and HLUM with up to 25x, using isolated HUSD margin, against a shared liquidity vault. Take-profit and stop-loss orders, skew-based funding, and liquidations that anyone can run.
 - **Lending:** supply GNOT or GRC20 tokens to earn interest, borrow against them, and liquidate accounts whose health factor falls below 1.00.
 
 Every rate, price and position lives in a Gno realm, and each realm renders its own dashboard in gnoweb. A bot server keeps the testnet market alive: it publishes real prices to the oracle, runs a keeper, and trades with four bots.
+
+The realm paths below contain `hearth`, the project's working name when it was first deployed. Realm paths can't be renamed, so the on-chain token names ("Hearth Test Dollar", "Hearth Lumen") and the realms' gnoweb titles keep it too.
 
 Built for the Gnome Tavern hackathon. Testnet software; not affiliated with gno.land.
 
@@ -97,7 +99,7 @@ Known limitations (it's a hackathon build):
 
 ## Perpetual futures
 
-`r/perp` lists five markets priced by the Hearth oracle:
+`r/perp` lists five markets priced by the Emberhall oracle:
 
 | Market | Max leverage | Maintenance margin | Fee per side | Spread | Max funding per day |
 |---|---:|---:|---:|---:|---:|
@@ -195,7 +197,7 @@ Requirements: Go 1.25+, the `gno`, `gnokey` and `gnodev` binaries from [gnolang/
 # admin controls, MITM protection for native coins)
 cd gno && gno test ./...
 
-# local chain with every Hearth package preloaded, gnoweb on :8888
+# local chain with every Emberhall package preloaded, gnoweb on :8888
 gnodev local -deploy-key g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf \
   -add-account g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf=100000000000ugnot
 

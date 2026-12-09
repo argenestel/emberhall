@@ -11,6 +11,12 @@ importers:
       '@fontsource-variable/instrument-sans':
         specifier: latest
         version: 5.3.1
+      '@fontsource-variable/schibsted-grotesk':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/im-fell-english':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/instrument-serif':
         specifier: latest
         version: 5.3.1
@@ -47,6 +53,12 @@ packages:
 
   '@fontsource-variable/instrument-sans@5.3.1':
     resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
+
+  '@fontsource-variable/schibsted-grotesk@5.3.1':
+    resolution: {integrity: sha512-DGwLap+tg8ssTRMU7ih/qbg9HKKWTe9AXGTbrJS9ikk/6YWUpSSiWPhTK0DpaQoTAuMlPoJEmn9RKP7fioBgSQ==}
+
+  '@fontsource/im-fell-english@5.3.1':
+    resolution: {integrity: sha512-LkvGX4SjHjJlXCxLIybXiU+nAL1fL4WFOSKxJ5OAYQ9AP+QNHYGjSAEXebvCxDf0LXR4+eHtbnWlUqUPKzpFHw==}
 
   '@fontsource/instrument-serif@5.3.1':
     resolution: {integrity: sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ==}
@@ -390,6 +402,10 @@ packages:
 snapshots:
 
   '@fontsource-variable/instrument-sans@5.3.1': {}
+
+  '@fontsource-variable/schibsted-grotesk@5.3.1': {}
+
+  '@fontsource/im-fell-english@5.3.1': {}
 
   '@fontsource/instrument-serif@5.3.1': {}
 

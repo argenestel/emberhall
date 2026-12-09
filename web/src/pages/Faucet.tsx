@@ -1,6 +1,7 @@
 import { ArrowUpRight, Copy } from "lucide-react";
 import { useState } from "react";
 import { CHAIN, FAUCETS } from "../config";
+import { Banner } from "../components/Banner";
 import { TokenIcon } from "../components/bits";
 import { call } from "../lib/adena";
 import { units } from "../lib/format";
@@ -33,12 +34,11 @@ export function Faucet() {
   ];
   return (
     <div className="page" style={{ maxWidth: 980 }}>
-      <div className="page-head">
-        <div>
-          <h1>Test tokens</h1>
-          <p>Hearth runs on the {CHAIN.chainId} testnet. Get GNOT for gas first, then HUSD to trade perps and HLUM if you want collateral whose price moves.</p>
-        </div>
-      </div>
+      <Banner art="hero-day.webp" focus="50% 60%" title="Test tokens">
+        Emberhall runs on the {CHAIN.chainId} testnet, so nothing here has value. Get <b>GNOT</b> for gas first, then <b>HUSD</b> to trade and lend,
+        and <b>HLUM</b> if you want collateral whose price swings.
+      </Banner>
+
       <div className="panel">
         <table className="tbl num">
           <thead><tr><th>Token</th><th>How to get it</th><th className="r">Your balance</th><th /></tr></thead>

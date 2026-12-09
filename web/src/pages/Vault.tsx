@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { HUSD_KEY, PATHS } from "../config";
+import { Banner } from "../components/Banner";
 import { call } from "../lib/adena";
 import { toBase } from "../lib/format";
 import { useHearth } from "../lib/store";
-import { money, signed } from "./Trade";
+import { money } from "./Trade";
 
 export function Vault() {
   const { vault, perpMarkets, address, wallet, perpAddress, connect, refresh, toast } = useHearth();
@@ -44,18 +45,12 @@ export function Vault() {
   const max = mode === "deposit" ? bal : vault?.lpValue ?? 0;
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>The liquidity vault</h1>
-          <p>Every perp trade on Hearth is made against this vault. It earns opening and closing fees, funding from the crowded side and the margin of liquidated traders, and it pays out when traders win.</p>
-        </div>
-      </div>
-      <div className="cards num">
-        <div><span>Net asset value</span><b>${money(vault?.nav ?? 0, 0)}</b><small>cash minus what traders are owed</small></div>
-        <div><span>Fees earned</span><b>${money(vault?.feesEarned ?? 0)}</b><small>since launch</small></div>
-        <div><span>Traders' open PnL</span><b className={(vault?.traderPnl ?? 0) > 0 ? "short" : "long"}>{signed(vault?.traderPnl ?? 0)}</b><small>positive means the vault is down</small></div>
-        <div><span>Open interest</span><b>${money(oi, 0)}</b><small>{vault?.openPositions ?? 0} positions, {vault?.traders ?? 0} traders</small></div>
-      </div>
+      <Banner art="final-dawn.webp" focus="50% 40%" title="The liquidity vault">
+        Every perp trade on Emberhall is made against this vault. It holds <b>${money(vault?.nav ?? 0, 0)}</b> after what traders are owed,
+        has earned <b>${money(vault?.feesEarned ?? 0)}</b> in fees, and traders are{" "}
+        <b>{(vault?.traderPnl ?? 0) >= 0 ? "up" : "down"} ${money(Math.abs(vault?.traderPnl ?? 0))}</b> against it on <b>${money(oi, 0)}</b> of open positions.
+      </Banner>
+
       <div className="grid-main">
         <div className="panel">
           <div className="panel-head"><h3>How the vault makes and loses money</h3></div>
@@ -98,7 +93,7 @@ export function Vault() {
               </label>
               <div className="input"><input inputMode="decimal" placeholder="0.00" value={input} onChange={(e) => setInput(e.target.value.replace(",", "."))} /><span>HUSD</span></div>
             </div>
-            <button className="btn btn-ember btn-lg btn-block" disabled={busy || (!!address && (amount <= 0 || amount > max))} onClick={submit}>
+            <button className={`btn btn-ember btn-lg btn-block ${busy ? "busy" : ""}`} disabled={busy || (!!address && (amount <= 0 || amount > max))} onClick={submit}>
               {!address ? "Connect wallet" : busy ? "Confirm in Adena…" : mode === "deposit" ? "Deposit HUSD" : "Withdraw HUSD"}
             </button>
             <p className="note">Withdrawals are limited to the unlocked part of the vault.</p>

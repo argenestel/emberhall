@@ -33,7 +33,7 @@ export const PERP_META: Record<string, { oracleKey: string; coinbase?: string; c
   HLUM: { oracleKey: HLUM_KEY, color: "#c9b2ff", digits: 4 },
 };
 
-/** Accounts run by the Hearth bot server, labelled in the UI so nobody mistakes them for organic users. */
+/** Accounts run by the Emberhall bot server, labelled in the UI so nobody mistakes them for organic users. */
 export const BOTS: Record<string, string> = {
   g1znsvg03dcx78vnulm2k7l90fn9jqumkx53nwv7: "ember (bot)",
   g19tw5t78plr6uye4u5szknl60604l2p3n3sul2e: "ash (bot)",
@@ -57,4 +57,4 @@ export const FAUCETS = [
   { symbol: "HLUM", path: PATHS.hlum, amount: "100", note: "Volatile test asset; its price moves." },
 ];
 
-export const REPO_URL = "https://github.com/argenestel/hearth";
+export const REPO_URL = "https://github.com/argenestel/emberhall";

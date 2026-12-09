@@ -1,11 +1,12 @@
-import "@fontsource-variable/instrument-sans";
-import "@fontsource/instrument-serif";
-import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource/im-fell-english";
+import "@fontsource/im-fell-english/400-italic.css";
 import "./styles.css";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Toasts, useTheme } from "./components/bits";
 import { HearthProvider } from "./lib/store";
+import { EmberLayer } from "./components/motion";
 import { Shell } from "./components/Shell";
 import { Faucet } from "./pages/Faucet";
 import { Landing } from "./pages/Landing";
@@ -50,6 +51,7 @@ function App() {
     <HearthProvider>
       {page ? <Shell route={route} go={go} theme={theme} toggleTheme={toggle}>{page}</Shell> : <Landing theme={theme} toggleTheme={toggle} go={go} />}
       <Toasts />
+      <EmberLayer />
     </HearthProvider>
   );
 }

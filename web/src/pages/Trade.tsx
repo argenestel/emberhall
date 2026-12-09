@@ -1,8 +1,10 @@
 import { ChevronDown, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { BOTS, HUSD_KEY, PATHS, PERP_META } from "../config";
 import { TokenIcon } from "../components/bits";
 import { PriceChart } from "../components/PriceChart";
+import { Roll, sparks, sparksFrom, stoke } from "../components/motion";
 import { call } from "../lib/adena";
 import { ago, clock, short, toBase } from "../lib/format";
 import { execPrice, liqPriceFor, USD, type Fill, type PerpMarket, type PerpPosition } from "../lib/perp";
@@ -27,8 +29,8 @@ export function Trade({ symbol, go, theme }: { symbol: string; go: (r: string) =
   const { perpMarkets, fills, myPositions, openPositions, address } = useHearth();
   const m = perpMarkets.find((x) => x.symbol === symbol) ?? perpMarkets[0];
   useEffect(() => {
-    if (m) document.title = `${px(m.price, m.symbol)} ${m.symbol}-PERP · Hearth`;
-    return () => { document.title = "Hearth"; };
+    if (m) document.title = `${px(m.price, m.symbol)} ${m.symbol}-PERP · Emberhall`;
+    return () => { document.title = "Emberhall"; };
   }, [m?.price, m?.symbol]);
   if (!m) return <div className="empty" style={{ minHeight: "60vh" }}>Reading markets from gno.land…</div>;
   return (
@@ -46,11 +48,33 @@ export function Trade({ symbol, go, theme }: { symbol: string; go: (r: string) =
 
 function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (r: string) => void }) {
   const [open, setOpen] = useState(false);
+  const pickRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuAt, setMenuAt] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+  useEffect(() => {
+    if (!open) return;
+    const r = pickRef.current?.getBoundingClientRect();
+    if (r) setMenuAt({ left: r.left, top: r.bottom + 6 });
+    const close = (e: Event) => {
+      const t = e.target as Node;
+      if (!pickRef.current?.contains(t) && !menuRef.current?.contains(t)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    window.addEventListener("resize", () => setOpen(false), { once: true });
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
   const prev = useRef(m.price);
   const [dir, setDir] = useState<"up" | "down" | "">("");
+  const priceRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { prev.current = m.price; setDir(""); }, [m.symbol]);
   useEffect(() => {
     if (m.price !== prev.current) {
-      setDir(m.price > prev.current ? "up" : "down");
+      const up = m.price > prev.current;
+      setDir(up ? "up" : "down");
+      stoke(up ? "up" : "down");
+      if (up) sparksFrom(priceRef.current, { n: 10, power: 0.6, tone: "ember" });
       prev.current = m.price;
       const t = setTimeout(() => setDir(""), 1800);
       return () => clearTimeout(t);
@@ -60,7 +84,7 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
   const longShare = oi > 0 ? m.longSize / oi : 0.5;
   return (
     <div className="panel strip">
-      <div className="mpick">
+      <div className="mpick" ref={pickRef}>
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="listbox">
           <TokenIcon symbol={m.symbol} size={32} />
           <div style={{ textAlign: "left" }}>
@@ -69,15 +93,15 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
           </div>
           <ChevronDown size={15} className="faint" />
         </button>
-        {open && (
-          <div className="mpick-menu" role="listbox" onMouseLeave={() => setOpen(false)}>
+        {open && createPortal(
+          <div className="mpick-menu" role="listbox" ref={menuRef} style={{ position: "fixed", left: menuAt.left, top: menuAt.top }}>
             {markets.map((x) => {
               const f = x.fundingBpsDay;
               return (
                 <button key={x.symbol} className={x.symbol === m.symbol ? "on" : ""} role="option" aria-selected={x.symbol === m.symbol}
                   onClick={() => { setOpen(false); go(`trade/${x.symbol}`); }}>
                   <TokenIcon symbol={x.symbol} size={24} />
-                  <span><b style={{ fontSize: 13 }}>{x.symbol}-PERP</b> <small>{x.maxLeverage}x</small></span>
+                  <span><span className="fell">{x.symbol}-PERP</span> <small className="faint">{x.maxLeverage}x</small></span>
                   <span className="num">${px(x.price, x.symbol)}</span>
                   <span className={`num ${f > 0 ? "short" : f < 0 ? "long" : "faint"}`} style={{ fontSize: 11.5, minWidth: 58, textAlign: "right" }}>
                     {(f / 100).toFixed(3)}%
@@ -85,10 +109,11 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
                 </button>
               );
             })}
-          </div>
+          </div>,
+          document.body,
         )}
       </div>
-      <div className={`bigprice num ${dir}`} aria-live="polite">${px(m.price, m.symbol)}</div>
+      <div ref={priceRef} className={`bigprice num ${dir}`} aria-live="polite"><Roll text={"$" + px(m.price, m.symbol)} /></div>
       <div className="stat"><span>Oracle update</span><b className="num">{ago(m.priceAt)}</b></div>
       <div className="stat">
         <span>Open interest, long / short</span>
@@ -103,6 +128,13 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
       </div>
       <div className="stat"><span>Volume</span><b className="num">${money(m.volume, 0)}</b></div>
       <div className="stat"><span>Fills</span><b className="num">{m.trades}</b></div>
+      <div className="mtabs" role="tablist" aria-label="Markets">
+        {markets.map((x) => (
+          <button key={x.symbol} role="tab" aria-selected={x.symbol === m.symbol} className={x.symbol === m.symbol ? "on" : ""} onClick={() => go(`trade/${x.symbol}`)}>
+            <TokenIcon symbol={x.symbol} size={18} /> {x.symbol}
+          </button>
+        ))}
+      </div>
       <div className="stat"><span>Fee / spread</span><b className="num">{(m.feeBps / 100).toFixed(2)}% / {(m.spreadBps / 100).toFixed(2)}%</b></div>
     </div>
   );
@@ -113,17 +145,26 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
 function Tape({ fills, symbol, me }: { fills: Fill[]; symbol: string; me: string | null }) {
   const [all, setAll] = useState(false);
   const rows = all ? fills : fills.filter((f) => f.market === symbol);
-  const seen = useRef<Set<string>>(new Set());
-  const first = useRef(true);
-  const fresh = new Set<string>();
-  for (const f of rows) {
-    const k = `${f.time}${f.trader}${f.size}${f.kind}`;
-    if (!seen.current.has(k)) {
-      if (!first.current) fresh.add(k);
-      seen.current.add(k);
-    }
-  }
-  first.current = false;
+  const seen = useRef<Set<string> | null>(null);
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const keys = fills.map((f) => `${f.time}${f.trader}${f.size}${f.kind}`);
+    if (!seen.current) { seen.current = new Set(keys); return; }
+    const novel = fills.filter((_, i) => !seen.current!.has(keys[i]));
+    keys.forEach((k) => seen.current!.add(k));
+    if (!novel.length) return;
+    setFresh(new Set(novel.map((f) => `${f.time}${f.trader}${f.size}${f.kind}`)));
+    // every new fill throws sparks from the tape; a liquidation throws a shower over the chart
+    novel.slice(0, 4).forEach((f, i) => setTimeout(() => {
+      const buy = (f.kind === "open") === f.long;
+      if (f.kind === "liquidate") {
+        sparks({ x: innerWidth * 0.4, y: innerHeight * 0.45, n: 90, spread: 420, power: 1.6, tone: "ember", label: `${who(f.trader)} liquidated · ${f.market} $${money(f.size, 0)}` });
+      } else {
+        sparksFrom(listRef.current?.querySelector(".tape-row:not(.head)") ?? null, { n: 16, power: 0.9, tone: buy ? "long" : "short" });
+      }
+    }, i * 350));
+  }, [fills]);
   return (
     <div className="panel tape">
       <div className="panel-head">
@@ -132,14 +173,14 @@ function Tape({ fills, symbol, me }: { fills: Fill[]; symbol: string; me: string
           <button className={all ? "on" : ""} onClick={() => setAll(true)}>All markets</button>
         </div>
       </div>
-      <div className="tape-list">
+      <div className="tape-list" ref={listRef}>
         <div className="tape-row head"><span>Price</span><span>Size</span><span>Time</span></div>
         {rows.length === 0 && <div className="empty"><p>No fills in this market yet. The first trade will show up here.</p></div>}
         {rows.map((f, i) => {
           const buy = (f.kind === "open") === f.long;
           const k = `${f.time}${f.trader}${f.size}${f.kind}`;
           return (
-            <div key={k + i} className={`tape-row num ${fresh.has(k) ? "flash" : ""}`}
+            <div key={k + i} className={`tape-row num ${fresh.has(k) ? "fresh" : ""}`}
               title={`${who(f.trader, me)} · ${f.kind} ${f.long ? "long" : "short"}${f.kind !== "open" ? ` · PnL ${signed(f.pnl)}` : ""}`}>
               <span className={buy ? "long" : "short"}>
                 {all && <span className="faint">{f.market} </span>}{px(f.price, f.market)}
@@ -166,6 +207,7 @@ function Ticket({ m }: { m: PerpMarket }) {
   const [tpIn, setTpIn] = useState("");
   const [slIn, setSlIn] = useState("");
   const [busy, setBusy] = useState(false);
+  const goRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { setLev((l) => Math.min(l, m.maxLeverage)); }, [m.maxLeverage]);
 
   const bal = wallet[HUSD_KEY] ?? 0;
@@ -200,6 +242,7 @@ function Ticket({ m }: { m: PerpMarket }) {
         { pkgPath: PATHS.husd, func: "Approve", args: [perpAddress, String(margin)] },
         { pkgPath: PATHS.perp, func: "OpenPosition", args: [m.symbol, String(long), String(margin), String(size), String(tp), String(sl)] },
       ], 50_000_000);
+      sparksFrom(goRef.current, { n: 40, power: 1.3, tone: long ? "long" : "short", label: `${long ? "long" : "short"} ${m.symbol} $${money(size, 0)}` });
       toast({ tone: "ok", title: `${long ? "Long" : "Short"} ${m.symbol} opened`, body: `$${money(size)} at about $${px(entry, m.symbol)}` });
       setMarginIn("");
       await refresh();
@@ -215,11 +258,11 @@ function Ticket({ m }: { m: PerpMarket }) {
   const used = myPositions.reduce((s, p) => s + p.margin, 0);
   return (
     <aside className="panel ticket" aria-label="Order ticket">
-      <div className="panel-head"><h3>Market order</h3><span className="spacer" /><span className="chip">Isolated margin</span></div>
+      <div className="panel-head"><h3>Place an order</h3><span className="spacer" /><span className="chip">Isolated margin</span></div>
       <div className="panel-body">
-        <div className="seg" role="radiogroup" aria-label="Side">
-          <button role="radio" aria-checked={long} className={long ? "on long" : ""} onClick={() => setLong(true)}>Long</button>
-          <button role="radio" aria-checked={!long} className={!long ? "on short" : ""} onClick={() => setLong(false)}>Short</button>
+        <div className="seg" role="radiogroup" aria-label="Side" data-side={long ? "long" : "short"}>
+          <button role="radio" aria-checked={long} className={long ? "on" : ""} onClick={() => setLong(true)}>Long</button>
+          <button role="radio" aria-checked={!long} className={!long ? "on" : ""} onClick={() => setLong(false)}>Short</button>
         </div>
         <div className="field">
           <label htmlFor="margin">
@@ -236,14 +279,16 @@ function Ticket({ m }: { m: PerpMarket }) {
         <div className="field">
           <label htmlFor="lev"><span>Leverage</span><span>max {m.maxLeverage}x</span></label>
           <div className="lev-row">
-            <input id="lev" type="range" min={1} max={m.maxLeverage} step={1} value={lev} onChange={(e) => setLev(Number(e.target.value))} />
-            <span className="lev-val num">{lev}x</span>
+            <input id="lev" className="lev" type="range" min={1} max={m.maxLeverage} step={1} value={lev}
+              style={{ ["--p" as any]: `${((lev - 1) / Math.max(1, m.maxLeverage - 1)) * 100}%` }}
+              onChange={(e) => setLev(Number(e.target.value))} />
+            <span className="lev-val num"><Roll text={`${lev}x`} /></span>
           </div>
           <div className="lev-marks">{marks.map((v) => <button key={v} onClick={() => setLev(v)}>{v}x</button>)}</div>
         </div>
         <div>
-          <label className="row" style={{ fontSize: 12.5, color: "var(--ink-2)", justifyContent: "flex-start", cursor: "pointer" }}>
-            <input type="checkbox" checked={useTrig} onChange={(e) => setUseTrig(e.target.checked)} style={{ accentColor: "var(--ember)" }} />
+          <label className="check">
+            <input type="checkbox" checked={useTrig} onChange={(e) => setUseTrig(e.target.checked)} />
             Take-profit and stop-loss
           </label>
           {useTrig && (
@@ -254,16 +299,16 @@ function Ticket({ m }: { m: PerpMarket }) {
           )}
         </div>
         <div className="kv num">
-          <div><span>Position size</span><span>{size > 0 ? `$${money(size)}` : "—"}</span></div>
+          <div><span>Position size</span><span>{size > 0 ? <Roll text={`$${money(size)}`} /> : "—"}</span></div>
           <div><span>Entry price, after spread</span><span>${px(entry, m.symbol)}</span></div>
-          <div><span>Liquidation price</span><span className="warn">{liq > 0 ? `$${px(liq, m.symbol)}` : "—"}</span></div>
+          <div><span>Liquidation price</span><span className="warn">{liq > 0 ? <Roll text={`$${px(liq, m.symbol)}`} /> : "—"}</span></div>
           <div><span>Opening fee</span><span>{size > 0 ? `$${money(feeAmt)}` : "—"}</span></div>
           <div><span>Funding at current rate</span><span className={fundingDay > 0 ? "short" : fundingDay < 0 ? "long" : ""}>{size > 0 ? `${fundingDay > 0 ? "pay" : "earn"} $${money(Math.abs(fundingDay))}/day` : "—"}</span></div>
         </div>
-        <button className={`btn btn-lg btn-block ${!address ? "btn-ember" : long ? "btn-long" : "btn-short"}`} disabled={busy || (!!address && !!problem && bal > 0)} onClick={submit}>
+        <button ref={goRef} className={`btn btn-lg btn-block ${busy ? "busy" : ""} ${!address ? "btn-ember" : long ? "btn-long" : "btn-short"}`} disabled={busy || (!!address && !!problem && bal > 0)} onClick={submit}>
           {!address ? "Connect wallet" : busy ? "Confirm in Adena…" : problem ?? `${long ? "Long" : "Short"} ${m.symbol} · $${money(size, 0)}`}
         </button>
-        <p className="ticket-note">Fills at the oracle price plus a {(m.spreadBps / 100).toFixed(2)}% spread. The Hearth vault takes the other side. Approval and order go in one transaction.</p>
+        <p className="ticket-note">Fills at the oracle price plus a {(m.spreadBps / 100).toFixed(2)}% spread. The Emberhall vault takes the other side. Approval and order go in one transaction.</p>
       </div>
       <div className="acct num">
         <div className="row"><span className="faint">Wallet</span><span>{address ? `${money(bal)} HUSD` : "Not connected"}</span></div>
@@ -299,7 +344,7 @@ function Bottom({ mine, all, fills, me }: { mine: PerpPosition[]; all: PerpPosit
         {tab === "mine" && (mine.length ? <PositionTable rows={mine} me={me} onManage={setManage} /> : <Empty me={me} text="Open a long or short from the ticket and it appears here with live PnL and its liquidation price." />)}
         {tab === "triggers" && (trig.length ? <TriggerTable rows={trig} onManage={setManage} /> : <Empty me={me} text="Positions with a take-profit or stop-loss show here. A keeper bot fills them when the price crosses." />)}
         {tab === "history" && (hist.length ? <FillTable rows={hist} me={me} /> : <Empty me={me} text="Your opens, closes and liquidations will be listed here." />)}
-        {tab === "all" && (sortedAll.length ? <PositionTable rows={sortedAll} me={me} onManage={setManage} showOwner /> : <Empty me="x" text="No open positions on Hearth right now." />)}
+        {tab === "all" && (sortedAll.length ? <PositionTable rows={sortedAll} me={me} onManage={setManage} showOwner /> : <Empty me="x" text="No open positions on Emberhall right now." />)}
       </div>
       {manage && <ManageModal p={manage} onClose={() => setManage(null)} />}
     </div>
@@ -310,9 +355,9 @@ function Empty({ me, text }: { me: string | null; text: string }) {
   const { connect } = useHearth();
   return (
     <div className="empty">
-      <img src="art/card-health.webp" alt="" />
+      <div className="vignette" style={{ backgroundImage: "url(art/card-health.webp)" }} />
       <b>{me ? "Nothing here yet" : "Connect a wallet"}</b>
-      <p>{me ? text : "Hearth works with the Adena wallet. Your positions belong to your address and only you can close them."}</p>
+      <p>{me ? text : "Emberhall works with the Adena wallet. Your positions belong to your address and only you can close them."}</p>
       {!me && <button className="btn btn-ember btn-sm" onClick={connect}>Connect wallet</button>}
     </div>
   );
@@ -343,7 +388,7 @@ function PositionTable({ rows, me, onManage, showOwner }: { rows: PerpPosition[]
           const net = p.pnl - p.funding;
           const lev = p.equity > 0 ? p.size / p.equity : 0;
           return (
-            <tr key={p.id}>
+            <tr key={p.id} className={Date.now() / 1000 - p.openedAt < 20 ? "arrive" : ""}>
               <td>
                 <span className="asset"><TokenIcon symbol={p.market} size={22} />
                   <span>{p.market}-PERP <span className={`chip ${p.long ? "long" : "short"}`}>{p.long ? "Long" : "Short"} {lev > 0 ? lev.toFixed(1) + "x" : ""}</span></span>
@@ -495,7 +540,7 @@ function ManageModal({ p, onClose }: { p: PerpPosition; onClose: () => void }) {
                 <div className="field"><label>Take-profit</label><div className="input"><input inputMode="decimal" value={tpIn} onChange={(e) => setTpIn(e.target.value)} placeholder="none" /><span>$</span></div></div>
                 <div className="field"><label>Stop-loss</label><div className="input"><input inputMode="decimal" value={slIn} onChange={(e) => setSlIn(e.target.value)} placeholder="none" /><span>$</span></div></div>
               </div>
-              <p className="note">Leave a field empty to remove it. Anyone may fill a triggered order; the Hearth keeper bot usually does within a minute and earns $0.50.</p>
+              <p className="note">Leave a field empty to remove it. Anyone may fill a triggered order; the Emberhall keeper bot usually does within a minute and earns $0.50.</p>
               <button className="btn btn-ember btn-block btn-lg" disabled={busy} onClick={() => run(`Updated TP / SL on #${p.id}`, [
                 { pkgPath: PATHS.perp, func: "SetTriggers", args: [String(p.id), String(toBase(tpIn, 8)), String(toBase(slIn, 8))] },
               ])}>{busy ? "Confirm in Adena…" : "Save"}</button>

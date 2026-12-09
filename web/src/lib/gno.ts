@@ -142,7 +142,8 @@ export interface RiskRow {
 }
 
 export const pool = {
-  markets: () => qevalJSON<Market[]>(PATHS.pool, "MarketsJSON()"),
+  // token names on chain predate the Emberhall name; show them without the old prefix
+  markets: () => qevalJSON<Market[]>(PATHS.pool, "MarketsJSON()").then((ms) => ms.map((m) => ({ ...m, name: m.name.replace(/^Hearth /, "") }))),
   account: (addr: string) => qevalJSON<AccountView>(PATHS.pool, `AccountJSON("${addr}")`),
   stats: () => qevalJSON<Stats>(PATHS.pool, "StatsJSON()"),
   activity: () => qevalJSON<Activity[]>(PATHS.pool, "ActivityJSON()"),

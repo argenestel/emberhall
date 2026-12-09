@@ -43,7 +43,7 @@ export function PriceChart({ symbol, theme, fills, positions, livePrice }: {
     const ink3 = css("--ink-3"), line = css("--line"), long = css("--long"), short = css("--short"), ember = css("--ember");
     const c = createChart(box.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: ink3, fontFamily: css("--sans"), fontSize: 11 },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: ink3, fontFamily: css("--ui"), fontSize: 11 },
       grid: { vertLines: { color: line }, horzLines: { color: line } },
       rightPriceScale: { borderColor: line },
       timeScale: { borderColor: line, timeVisible: true, secondsVisible: false, rightOffset: 6 },
@@ -77,6 +77,11 @@ export function PriceChart({ symbol, theme, fills, positions, livePrice }: {
     let live = true;
     setData(null);
     setErr(null);
+    // drop the previous market's series right away so stale candles never show under the new symbol
+    candleS.current?.setData([]);
+    markS.current?.setData([]);
+    volS.current?.setData([]);
+    markers.current?.setMarkers([]);
     const load = () =>
       chartData(symbol, frame)
         .then((d) => live && setData(d))
@@ -103,7 +108,7 @@ export function PriceChart({ symbol, theme, fills, positions, livePrice }: {
     markS.current!.setData([...dedup].sort((a, b) => a[0] - b[0]).map(([t, v]) => ({ time: t as UTCTimestamp, value: v })));
   }, [data, theme, livePrice, meta.digits]);
 
-  // fills: markers + Hearth volume
+  // fills: markers + Emberhall volume
   const mine = useMemo(() => fills.filter((f) => f.market === symbol), [fills, symbol]);
   useEffect(() => {
     if (!data || !volS.current || !markers.current) return;
@@ -178,7 +183,7 @@ export function PriceChart({ symbol, theme, fills, positions, livePrice }: {
         <div ref={box} style={{ position: "absolute", inset: 0 }} />
       </div>
       <div className="chart-foot">
-        <span>Arrows are Hearth fills; bars underneath are Hearth volume.</span>
+        <span>Arrows are Emberhall fills; bars underneath are Emberhall volume.</span>
         <span>Charts by TradingView Lightweight Charts</span>
       </div>
     </div>

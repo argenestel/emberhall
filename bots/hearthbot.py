@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Hearth market bots.
+"""Emberhall market bots.
 
 Runs, in one process:
   * feeder  - publishes BTC/ETH/SOL (Coinbase), GNOT (CoinGecko), HUSD ($1) and a
-              synthetic HLUM price to the Hearth oracle when prices move.
+              synthetic HLUM price to the Emberhall oracle when prices move.
   * keeper  - liquidates under-margined perp positions and fills triggered
               take-profit / stop-loss orders, earning the fees.
   * traders - four bots with different temperaments that open and close

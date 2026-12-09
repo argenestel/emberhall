@@ -33,10 +33,15 @@ export function Shell({ route, go, theme, toggleTheme, children }: {
   ));
   return (
     <div className="app">
+      <div className="backdrop" aria-hidden>
+        <img src={theme === "day" ? "art/hero-day.webp" : "art/hero-night.webp"} alt="" />
+        <div className="moonlight" />
+        <div className="fire" />
+      </div>
       <div>
         <header className="topbar">
           <a className="brand" href="#/" onClick={(e) => { e.preventDefault(); go(""); }}>
-            <Logo /> <span className="serif">Hearth</span>
+            <Logo /> <span className="fell">Emberhall</span>
           </a>
           <nav className="nav" aria-label="Main">{links}</nav>
           <div className="top-right">

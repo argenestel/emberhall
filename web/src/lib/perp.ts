@@ -80,7 +80,7 @@ export interface LeaderRow {
 const NOBODY = "g1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"; // zero-ish address for views without a wallet
 
 export const perp = {
-  markets: () => qevalJSON<PerpMarket[]>(PATHS.perp, "MarketsJSON()"),
+  markets: () => qevalJSON<PerpMarket[]>(PATHS.perp, "MarketsJSON()").then((ms) => ms.map((m) => ({ ...m, name: m.name.replace(/^Hearth /, "") }))),
   positions: (addr: string) => qevalJSON<PerpPosition[]>(PATHS.perp, `PositionsJSON("${addr}")`),
   open: () => qevalJSON<PerpPosition[]>(PATHS.perp, "OpenPositionsJSON(0, 200)"),
   fills: (n = 120) => qevalJSON<Fill[]>(PATHS.perp, `TradesJSON(${n})`),
@@ -227,5 +227,5 @@ export async function chartData(symbol: string, granularity: number): Promise<{ 
     }
   }
   const mark = await markP;
-  return { candles: toCandles(mark, granularity), source: "Hearth oracle", mark };
+  return { candles: toCandles(mark, granularity), source: "Emberhall oracle", mark };
 }

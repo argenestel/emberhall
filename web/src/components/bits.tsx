@@ -13,7 +13,50 @@ const TOKEN_COLORS: Record<string, [string, string]> = {
 };
 const GLYPH: Record<string, string> = { BTC: "₿", ETH: "Ξ", SOL: "◎" };
 
+function CoinMark({ symbol, size }: { symbol: string; size: number }) {
+  if (symbol === "BTC")
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-label="Bitcoin" role="img">
+        <circle cx="16" cy="16" r="16" fill="#F7931A" />
+        <path fill="#fff" d="M22.3 14.1c.3-2.1-1.3-3.2-3.4-4l.7-2.8-1.7-.4-.7 2.7c-.4-.1-.9-.2-1.4-.3l.7-2.7-1.7-.4-.7 2.8c-.4-.1-.7-.2-1-.2l-2.3-.6-.5 1.8s1.3.3 1.2.3c.7.2.8.6.8 1l-.8 3.2.2.1-.2-.1-1.1 4.5c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3l-.8 1.9 2.2.6 1.2.3-.7 2.8 1.7.4.7-2.8c.5.1.9.2 1.4.4l-.7 2.8 1.7.4.7-2.8c2.9.6 5.1.3 6-2.3.8-2.1 0-3.3-1.5-4.1 1.1-.3 2-1 2.2-2.5zm-3.8 5.4c-.5 2.1-4.1 1-5.3.7l.9-3.7c1.2.3 4.9.9 4.4 3zm.5-5.4c-.5 1.9-3.5.9-4.4.7l.9-3.4c1 .2 4.1.7 3.5 2.7z" />
+      </svg>
+    );
+  if (symbol === "ETH")
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-label="Ether" role="img">
+        <circle cx="16" cy="16" r="16" fill="#627EEA" />
+        <g fill="#fff">
+          <path fillOpacity=".6" d="M16.5 4v8.9l7.5 3.3z" />
+          <path d="M16.5 4L9 16.2l7.5-3.3z" />
+          <path fillOpacity=".6" d="M16.5 22v6l7.5-10.4z" />
+          <path d="M16.5 28v-6L9 17.6z" />
+          <path fillOpacity=".2" d="M16.5 20.6l7.5-4.4-7.5-3.3z" />
+          <path fillOpacity=".6" d="M9 16.2l7.5 4.4v-7.7z" />
+        </g>
+      </svg>
+    );
+  if (symbol === "SOL")
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-label="Solana" role="img">
+        <defs>
+          <linearGradient id="solg" x1="6" y1="26" x2="26" y2="6" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#9945FF" />
+            <stop offset="1" stopColor="#14F195" />
+          </linearGradient>
+        </defs>
+        <circle cx="16" cy="16" r="16" fill="#101418" />
+        <g fill="url(#solg)">
+          <path d="M10.4 19.9c.1-.1.3-.2.5-.2h12.7c.3 0 .5.4.3.6l-2.5 2.5c-.1.1-.3.2-.5.2H8.2c-.3 0-.5-.4-.3-.6z" />
+          <path d="M10.4 9.2c.1-.1.3-.2.5-.2h12.7c.3 0 .5.4.3.6l-2.5 2.5c-.1.1-.3.2-.5.2H8.2c-.3 0-.5-.4-.3-.6z" />
+          <path d="M21.4 14.5c-.1-.1-.3-.2-.5-.2H8.2c-.3 0-.5.4-.3.6l2.5 2.5c.1.1.3.2.5.2h12.7c.3 0 .5-.4.3-.6z" />
+        </g>
+      </svg>
+    );
+  return null;
+}
+
 export function TokenIcon({ symbol, size = 34 }: { symbol: string; size?: number }) {
+  if (symbol === "BTC" || symbol === "ETH" || symbol === "SOL") return <CoinMark symbol={symbol} size={size} />;
   const [bg, fg] = TOKEN_COLORS[symbol] ?? ["#6b6b6b", "#fff"];
   return (
     <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden>

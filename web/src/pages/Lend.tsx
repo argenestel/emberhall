@@ -1,32 +1,27 @@
 import { useState } from "react";
 import { ActionModal, project, type Mode } from "../components/ActionModal";
+import { Banner } from "../components/Banner";
 import { HealthGauge, TokenIcon } from "../components/bits";
 import { ago, hf, pct, units, usd } from "../lib/format";
 import type { Market } from "../lib/gno";
 import { useHearth } from "../lib/store";
+import { who } from "./Trade";
 
 export function Lend() {
-  const { markets, account, address, wallet, stats, activity, connect } = useHearth();
+  const { markets, account, address, wallet, activity, connect } = useHearth();
   const [modal, setModal] = useState<{ m: Market; mode: Mode } | null>(null);
   const now = project(markets, account, "", 0, 0);
   const totalSupplied = markets.reduce((s, m) => s + (m.totalSupply * m.price) / 10 ** m.decimals, 0);
   const totalBorrowed = markets.reduce((s, m) => s + (m.totalBorrows * m.price) / 10 ** m.decimals, 0);
+  const best = [...markets].sort((a, b) => b.supplyRateBps - a.supplyRateBps)[0];
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Lend and borrow</h1>
-          <p>Supply GNOT, HUSD or HLUM to earn interest, or borrow against what you supply. Rates rise as a market gets used, and a health factor below 1.00 opens your position to liquidation.</p>
-        </div>
-      </div>
-
-      <div className="cards num">
-        <div><span>Total supplied</span><b>{usd(totalSupplied)}</b><small>across {markets.length} markets</small></div>
-        <div><span>Total borrowed</span><b>{usd(totalBorrowed)}</b><small>{totalSupplied ? ((totalBorrowed / totalSupplied) * 100).toFixed(1) : "0"}% of supply</small></div>
-        <div><span>Accounts</span><b>{stats?.users ?? "—"}</b><small>{stats?.txs ?? 0} transactions</small></div>
-        <div><span>Your health factor</span><b className={account && account.healthFactor >= 0 && account.healthFactor < 11000 ? "warn" : ""}>{account ? hf(account.healthFactor) : "—"}</b><small>{address ? (account?.debt ? "1.00 is the liquidation line" : "No debt") : "Connect to see yours"}</small></div>
-      </div>
+      <Banner art="card-supply.webp" focus="50% 60%" title="Lend and borrow">
+        <b>{usd(totalSupplied)}</b> is supplied across {markets.map((m) => m.symbol).join(", ")} and <b>{usd(totalBorrowed)}</b> is borrowed against it.
+        {best ? <> {best.symbol} pays the most right now, <b>{pct(best.supplyRateBps)}</b> a year.</> : null}
+        {account && account.debt > 0 ? <> Your health factor is <b>{hf(account.healthFactor)}</b>; below 1.00 anyone can liquidate you.</> : " Borrowing is safe while your health factor stays above 1.00."}
+      </Banner>
 
       <div className="grid-main">
         <div className="stack">
@@ -66,7 +61,7 @@ export function Lend() {
           </div>
 
           <div className="panel">
-            <div className="panel-head"><h3>Recent lending activity</h3></div>
+            <div className="panel-head"><h3>Lately in the pool</h3></div>
             <div className="tbl-wrap">
               <table className="tbl num">
                 <tbody>
@@ -77,7 +72,7 @@ export function Lend() {
                         <td className="muted" style={{ width: 90 }}>{ago(a.time)}</td>
                         <td style={{ textTransform: "capitalize" }}>{a.kind}</td>
                         <td className="r">{m ? units(a.amount, m.decimals, 2) : a.amount} {a.symbol}</td>
-                        <td className="r muted">{a.user.slice(0, 8)}…{a.user.slice(-4)}</td>
+                        <td className="r muted">{who(a.user, address)}</td>
                       </tr>
                     );
                   })}
@@ -92,7 +87,7 @@ export function Lend() {
           <div className="panel-head"><h3>Your account</h3></div>
           {!address ? (
             <div className="empty">
-              <img src="art/card-supply.webp" alt="" />
+              <div className="vignette" style={{ backgroundImage: "url(art/card-supply.webp)" }} />
               <b>Connect a wallet</b>
               <p>See what you have supplied, what you owe and how far you are from liquidation.</p>
               <button className="btn btn-ember btn-sm" onClick={connect}>Connect wallet</button>

@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "latest",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
     "@fontsource/instrument-serif": "latest",
     "lightweight-charts": "^5.3.0",
     "lucide-react": "latest",

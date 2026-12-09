@@ -36,7 +36,7 @@ export function hasAdena(): boolean {
 export async function connect(): Promise<string> {
   const a = window.adena;
   if (!a) throw new Error("Adena wallet not found. Install it from adena.app.");
-  await a.AddEstablish("Hearth");
+  await a.AddEstablish("Emberhall");
   let acc = await a.GetAccount();
   if (acc.status !== "success") throw new Error(acc.message || "Could not read Adena account");
   if (acc.data.chainId !== CHAIN.chainId) {
@@ -86,7 +86,7 @@ export async function call(caller: string, calls: Call[], gasWanted = 30_000_000
     // fee must be >= 1ugnot per 1000 gas
     gasFee: Math.ceil(gasWanted / 1000),
     gasWanted,
-    memo: "hearth",
+    memo: "emberhall",
   });
   if (res.status !== "success") {
     throw new Error(cleanError(res.message || res.type || "Transaction failed"));
