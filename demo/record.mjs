@@ -158,27 +158,32 @@ const scenes = {
     tx.stdout.on("data", (b) => (out += b));
     tx.stderr.on("data", (b) => (out += b));
     const done = new Promise((r) => tx.on("close", r));
+    const fillSeen = (async () => {
+      for (let i = 0; i < 160; i++) {
+        const top = await page.locator(".tape-row:not(.head)").first().textContent().catch(() => "");
+        if (top && top !== before) return (Date.now() - c.t0) / 1000;
+        await sleep(250);
+      }
+      return null;
+    })();
     await page.evaluate(() => (document.getElementById("demo-res").innerHTML = '<span style="color:#8a8270">broadcasting…</span>'));
     await done;
     const ok = /OK!/.test(out);
     const gas = (out.match(/GAS USED:\s*(\d+)/) || [])[1] || "";
     const ret = (out.match(/\((\d+) int64\)/) || [])[1] || "";
     const okAt = (Date.now() - c.t0) / 1000;
-    await page.evaluate(({ ok, gas, ret }) => {
-      document.getElementById("demo-res").innerHTML = ok
-        ? `<span style="color:#8ccf8a">OK!</span>  position #${ret}  ·  gas used ${Number(gas).toLocaleString()}`
-        : '<span style="color:#ee6f55">failed</span>';
-    }, { ok, gas, ret });
-    // wait for the fill to reach the UI
-    let fillAt = null;
-    for (let i = 0; i < 60; i++) {
-      const top = await page.locator(".tape-row:not(.head)").first().textContent().catch(() => "");
-      if (top && top !== before) { fillAt = (Date.now() - c.t0) / 1000; break; }
-      await sleep(250);
-    }
-    await sleep(2500);
+    // the RPC reply can time out even when the tx lands, so confirm from the chain: the fill showing up in the tape
+    const fillAt = await fillSeen;
+    const landed = ok || fillAt !== null;
+    await page.evaluate(({ landed, gas }) => {
+      document.getElementById("demo-res").innerHTML = landed
+        ? `<span style="color:#8ccf8a">OK!</span>  included in a block${gas ? "  ·  gas used " + Number(gas).toLocaleString() : ""}`
+        : '<span style="color:#ee6f55">not confirmed</span>';
+    }, { landed, gas });
+    await sleep(2200);
     await page.evaluate(() => { const d = document.getElementById("demo-term"); d.style.opacity = "0"; });
-    await sleep(4500);
+    await smoothScrollTo(".bottom", 1400, 330);
+    await sleep(3400);
     await shot("05-live-trade");
     await sleep(2000);
     await c.stop({ sentAt, okAt, fillAt, ok, ret, out: out.slice(-400) });
@@ -221,7 +226,7 @@ const scenes = {
     await sleep(1800);
     await shot("10-gnoweb-perp");
     await page.mouse.move(760, 500);
-    for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 14); await sleep(60); }
+    for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 6); await sleep(60); }
     await sleep(dur("09-gnoweb") - 1800 - 2400);
     await c.stop();
   },

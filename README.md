@@ -1,6 +1,8 @@
 # Emberhall: perps and lending on gno.land
 
-![Emberhall](web/public/art/hero-night.webp)
+![Emberhall](web/public/shots/01-landing.jpg)
+
+**Demo video (1:40):** https://youtu.be/q47XAwvPmCg
 
 Emberhall is a perpetual futures exchange and an over-collateralized money market, both written in Gno.
 
@@ -33,6 +35,16 @@ Built for the Gnome Tavern hackathon. Testnet software; not affiliated with gno.
 - a liquidation that brought it back to HF 1.16
 
 You can see the results on the pool's gnoweb page.
+
+## Screens
+
+| | |
+|---|---|
+| ![Landing](web/public/shots/01-landing.jpg) **Landing.** The newest on-chain fills float over the hero as they land. | ![Markets](web/public/shots/02-board.jpg) **Markets.** Five perp markets with oracle prices, 48-hour charts, open interest and funding. |
+| ![Trade terminal](web/public/shots/04-trade-btc.jpg) **Trade terminal.** Coinbase candles under the on-chain mark price, Emberhall fills marked on the chart, the fill tape, and the order ticket with live liquidation price. | ![Live trade](web/public/shots/05-live-trade.jpg) **A live trade.** A 10x ETH long sent from gnokey, seconds after it landed: in the tape and in every open position. |
+| ![Leverage explainer](web/public/shots/03-explainer.jpg) **Leverage explainer.** Drag the slider; the liquidation line moves over the last five days of Bitcoin. | ![Vault](web/public/shots/06-vault.jpg) **Liquidity vault.** The counterparty to every trade: NAV, fees, locked collateral and net exposure per market. |
+| ![Lend and borrow](web/public/shots/07-lend.jpg) **Lend and borrow.** Supply and borrow rates, utilization and pool activity. | ![Liquidations](web/public/shots/08-liquidations.jpg) **Liquidations.** Positions closest to their liquidation price and borrowers by health factor; anyone can liquidate. |
+| ![Leaderboard](web/public/shots/09-leaderboard.jpg) **Leaderboard.** Traders ranked by realized profit after fees and funding. | ![gnoweb](web/public/shots/10-gnoweb-perp.jpg) **gnoweb.** The perp realm renders its own dashboard on chain. |
 
 ## What you can do
 

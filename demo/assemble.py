@@ -15,14 +15,21 @@ def scene_clip(sid, dur):
     d = json.load(open(os.path.join(OUT, "scenes", sid, "frames.json")))
     frames, end = d["frames"], d["end"]
     off = OFFSET.get(sid, 0.0)
+    segs = [(off, off + dur)]
+    if sid == "05-live" and d.get("fillAt"):
+        # jump cut over the wait for the block: keep the command and broadcast, then resume just before the fill lands
+        first = 4.2
+        resume = max(first, d["fillAt"] - 1.0)
+        segs = [(0, first), (resume, resume + dur - first)]
     lst = []
-    for i, f in enumerate(frames):
-        t0 = f["t"]
-        t1 = frames[i + 1]["t"] if i + 1 < len(frames) else end
-        a, b = max(t0, off), min(t1, off + dur)
-        if b <= a:
-            continue
-        lst.append((f["file"], b - a))
+    for lo, hi in segs:
+        for i, f in enumerate(frames):
+            t0 = f["t"]
+            t1 = frames[i + 1]["t"] if i + 1 < len(frames) else end
+            a, b = max(t0, lo), min(t1, hi)
+            if b <= a:
+                continue
+            lst.append((f["file"], b - a))
     covered = sum(x[1] for x in lst)
     if covered < dur:  # hold the last frame
         lst[-1] = (lst[-1][0], lst[-1][1] + dur - covered)
