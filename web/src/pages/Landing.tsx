@@ -46,7 +46,7 @@ function FillCards({ fills }: { fills: Fill[] }) {
 }
 
 const SCENES = [
-  { route: "trade/BTC", label: "Trade", title: "Go long or short", art: "final-dawn.webp", text: "Up to 25x on BTC, ETH, SOL and GNOT against one shared vault." },
+  { route: "trade/GNOT", label: "Trade", title: "Go long or short GNOT", art: "final-dawn.webp", text: "Trade GNOT, plus BTC and ETH, against one shared vault." },
   { route: "lend", label: "Lend", title: "Earn on idle tokens", art: "card-borrow.webp", text: "Supply GNOT or test tokens, borrow against them, watch your health factor." },
   { route: "vault", label: "Vault", title: "Back the market", art: "card-supply.webp", text: "Deposit into the vault that takes the other side of every trade." },
   { route: "liquidations", label: "Keep", title: "Keep it solvent", art: "card-health.webp", text: "Positions near liquidation are public. Anyone can close one for a fee." },
@@ -84,10 +84,10 @@ export function Landing({ theme, toggleTheme, go }: { theme: string; toggleTheme
           </div>
         </header>
         <div className="chero-copy">
-          <h1>Perpetual futures and lending on gno.land</h1>
-          <p>Trade with up to 25x leverage or lend for interest. Every position lives on chain.</p>
+          <h1>Trade and lend GNOT on gno.land</h1>
+          <p>Perpetual futures on GNOT, BTC and ETH, and a money market for GNOT and GRC20 tokens. Every position lives in Gno realms.</p>
           <div className="ctas">
-            <button className="pill pill-white" onClick={() => go("trade/BTC")}>Open the terminal <span aria-hidden>›</span></button>
+            <button className="pill pill-white" onClick={() => go("trade/GNOT")}>Trade GNOT <span aria-hidden>›</span></button>
             <button className="pill pill-glass" onClick={() => go("lend")}>Lend and borrow</button>
           </div>
         </div>
@@ -99,8 +99,8 @@ export function Landing({ theme, toggleTheme, go }: { theme: string; toggleTheme
 
       <div className="paper">
         <section className="p-section" id="markets">
-          <h2 className="p-title">Five markets, priced on chain and moving right now.</h2>
-          <p className="p-sub">Bitcoin, Ether, Solana and GNOT follow real prices through the Emberhall oracle. HLUM is a test token. Choose a market to open the terminal.</p>
+          <h2 className="p-title">GNOT first, priced on chain and moving right now.</h2>
+          <p className="p-sub">GNOT, Bitcoin and Ether follow real prices through the Emberhall oracle. HLUM is a GRC20 test token on gno.land. Choose a market to open the terminal.</p>
           <div className="frame"><Board markets={perpMarkets} go={go} /></div>
           <div className="leads">
             <p><b>One vault —</b> every trade is made against a shared liquidity pool holding <span className="num">${money(vault?.nav ?? 0, 0)}</span>. It earns fees and funding and pays winning traders.</p>

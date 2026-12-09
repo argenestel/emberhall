@@ -6,7 +6,7 @@
 
 Emberhall is a perpetual futures exchange and an over-collateralized money market, both written in Gno.
 
-- **Perps:** go long or short on BTC, ETH, SOL, GNOT and HLUM with up to 25x, using isolated HUSD margin, against a shared liquidity vault. Take-profit and stop-loss orders, skew-based funding, and liquidations that anyone can run.
+- **Perps:** go long or short on GNOT (the main market), BTC, ETH and HLUM with up to 25x, using isolated HUSD margin, against a shared liquidity vault. Take-profit and stop-loss orders, skew-based funding, and liquidations that anyone can run.
 - **Lending:** supply GNOT or GRC20 tokens to earn interest, borrow against them, and liquidate accounts whose health factor falls below 1.00.
 
 Every rate, price and position lives in a Gno realm, and each realm renders its own dashboard in gnoweb. A bot server keeps the testnet market alive: it publishes real prices to the oracle, runs a keeper, and trades with four bots.
@@ -40,8 +40,8 @@ You can see the results on the pool's gnoweb page.
 
 | | |
 |---|---|
-| ![Landing](web/public/shots/01-landing.jpg) **Landing.** The newest on-chain fills float over the hero as they land. | ![Markets](web/public/shots/02-board.jpg) **Markets.** Five perp markets with oracle prices, 48-hour charts, open interest and funding. |
-| ![Trade terminal](web/public/shots/04-trade-btc.jpg) **Trade terminal.** Coinbase candles under the on-chain mark price, Emberhall fills marked on the chart, the fill tape, and the order ticket with live liquidation price. | ![Live trade](web/public/shots/05-live-trade.jpg) **A live trade.** A 10x ETH long sent from gnokey, seconds after it landed: in the tape and in every open position. |
+| ![Landing](web/public/shots/01-landing.jpg) **Landing.** The newest on-chain fills float over the hero as they land. | ![Markets](web/public/shots/02-board.jpg) **Markets.** GNOT first, then BTC, ETH and HLUM perps with oracle prices, 48-hour charts, open interest and funding. |
+| ![Trade terminal](web/public/shots/04-trade-btc.jpg) **Trade terminal.** Index candles (CoinGecko for GNOT, Coinbase for BTC and ETH) under the on-chain mark price, Emberhall fills marked on the chart, the fill tape, and the order ticket with live liquidation price. | ![Live trade](web/public/shots/05-live-trade.jpg) **A live trade.** A 10x ETH long sent from gnokey, seconds after it landed: in the tape and in every open position. |
 | ![Leverage explainer](web/public/shots/03-explainer.jpg) **Leverage explainer.** Drag the slider; the liquidation line moves over the last five days of Bitcoin. | ![Vault](web/public/shots/06-vault.jpg) **Liquidity vault.** The counterparty to every trade: NAV, fees, locked collateral and net exposure per market. |
 | ![Lend and borrow](web/public/shots/07-lend.jpg) **Lend and borrow.** Supply and borrow rates, utilization and pool activity. | ![Liquidations](web/public/shots/08-liquidations.jpg) **Liquidations.** Positions closest to their liquidation price and borrowers by health factor; anyone can liquidate. |
 | ![Leaderboard](web/public/shots/09-leaderboard.jpg) **Leaderboard.** Traders ranked by realized profit after fees and funding. | ![gnoweb](web/public/shots/10-gnoweb-perp.jpg) **gnoweb.** The perp realm renders its own dashboard on chain. |
@@ -118,7 +118,7 @@ Known limitations (it's a hackathon build):
 |---|---:|---:|---:|---:|---:|
 | BTC-PERP | 25x | 1.00% | 0.06% | 0.02% | 0.60% |
 | ETH-PERP | 25x | 1.00% | 0.06% | 0.02% | 0.60% |
-| SOL-PERP | 20x | 1.25% | 0.08% | 0.03% | 0.80% |
+| SOL-PERP | paused | | | | (retired: not a gno.land asset) |
 | GNOT-PERP | 10x | 2.50% | 0.10% | 0.05% | 1.00% |
 | HLUM-PERP | 10x | 2.50% | 0.10% | 0.08% | 1.00% |
 
@@ -141,7 +141,7 @@ gnokey query vm/qeval -data 'gno.land/r/'$NS'/hearth/perp.PositionsJSON("<your a
 
 `bots/hearthbot.py` (Python standard library plus the `gnokey` binary) runs as a systemd service on a small server. It has three parts:
 
-- **Feeder:** reads BTC, ETH and SOL from Coinbase and GNOT from CoinGecko every 20 seconds, and simulates HLUM as a mean-reverting walk with rare jumps. It publishes to the oracle when a price moves 0.4%, with a 14-minute heartbeat.
+- **Feeder:** reads BTC and ETH from Coinbase and GNOT from CoinGecko every 20 seconds, and simulates HLUM as a mean-reverting walk with rare jumps. It publishes to the oracle when a price moves 0.4%, with a 14-minute heartbeat.
 - **Keeper:** every 25 seconds it scans open positions, liquidates the unhealthy ones and fills triggered TP/SL orders.
 - **Traders:** four bots with different temperaments: momentum (ember), contrarian (ash), high leverage (cinder) and slow swing (flint). They open, scale out of, add margin to and close positions, and occasionally supply to the lending pool. They are labelled as bots everywhere in the UI.
 

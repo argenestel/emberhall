@@ -2,7 +2,7 @@
 """Emberhall market bots.
 
 Runs, in one process:
-  * feeder  - publishes BTC/ETH/SOL (Coinbase), GNOT (CoinGecko), HUSD ($1) and a
+  * feeder  - publishes BTC/ETH (Coinbase), GNOT (CoinGecko), HUSD ($1) and a
               synthetic HLUM price to the Emberhall oracle when prices move.
   * keeper  - liquidates under-margined perp positions and fills triggered
               take-profit / stop-loss orders, earning the fees.
@@ -234,7 +234,7 @@ class Feeder(threading.Thread):
         self.pushed = st.get("pushed", {})
 
     def sample(self):
-        for sym in ("BTC", "ETH", "SOL"):
+        for sym in ("BTC", "ETH"):  # SOL is retired: not a gno.land asset
             try:
                 PRICES.set(sym, float(http_json(f"https://api.exchange.coinbase.com/products/{sym}-USD/ticker")["price"]))
             except Exception as e:  # keep the last price
@@ -271,7 +271,7 @@ class Feeder(threading.Thread):
         return False
 
     def push(self):
-        keys = {"BTC": "BTC", "ETH": "ETH", "SOL": "SOL", "GNOT": "ugnot", "HLUM": HLUM_KEY}
+        keys = {"BTC": "BTC", "ETH": "ETH", "GNOT": "ugnot", "HLUM": HLUM_KEY}
         parts, pushed = [], {}
         for sym, key in keys.items():
             p = PRICES.get(sym)
@@ -322,10 +322,11 @@ class Keeper(threading.Thread):
 
 PERSONAS = {
     # name: markets weights, leverage range, margin range (HUSD), style
-    "bot-ember": ({"BTC": 5, "ETH": 3, "SOL": 2}, (5, 15), (60, 400), "momentum"),
-    "bot-ash": ({"SOL": 4, "GNOT": 3, "ETH": 2}, (3, 8), (80, 500), "contrarian"),
-    "bot-cinder": ({"HLUM": 4, "BTC": 2, "SOL": 2, "GNOT": 2}, (10, 20), (20, 120), "degen"),
-    "bot-flint": ({"BTC": 3, "ETH": 3, "HLUM": 2}, (2, 4), (300, 1500), "swing"),
+    # GNOT is the main market: every bot trades it most
+    "bot-ember": ({"GNOT": 5, "BTC": 3, "ETH": 2}, (5, 15), (60, 400), "momentum"),
+    "bot-ash": ({"GNOT": 6, "ETH": 2, "HLUM": 1}, (3, 8), (80, 500), "contrarian"),
+    "bot-cinder": ({"GNOT": 4, "HLUM": 3, "BTC": 2}, (10, 20), (20, 120), "degen"),
+    "bot-flint": ({"GNOT": 4, "BTC": 2, "ETH": 2}, (2, 4), (300, 1500), "swing"),
 }
 MAX_LEV = {"BTC": 25, "ETH": 25, "SOL": 20, "GNOT": 10, "HLUM": 10}
 
@@ -363,7 +364,8 @@ class Trader(threading.Thread):
         if not price:
             return
         long = self.side(sym)
-        lev = random.randint(self.lev[0], min(self.lev[1], MAX_LEV[sym] - 1))
+        hi = min(self.lev[1], MAX_LEV[sym] - 1)
+        lev = random.randint(min(self.lev[0], hi), hi)
         margin = random.randint(*self.margin)
         size = margin * lev
         tp = sl = 0

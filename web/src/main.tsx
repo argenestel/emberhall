@@ -38,7 +38,7 @@ function App() {
   }, [route]);
   const [section, arg] = route.split("/");
   let page = null;
-  if (section === "trade") page = <Trade symbol={(arg || "BTC").toUpperCase()} go={go} theme={theme} />;
+  if (section === "trade") page = <Trade symbol={(arg || "GNOT").toUpperCase()} go={go} theme={theme} />;
   else if (section === "lend") page = <Lend />;
   else if (section === "vault") page = <Vault />;
   else if (section === "leaderboard") page = <Leaderboard />;

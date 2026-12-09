@@ -79,8 +79,14 @@ export interface LeaderRow {
 
 const NOBODY = "g1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"; // zero-ish address for views without a wallet
 
+const MARKET_ORDER = ["GNOT", "BTC", "ETH", "HLUM"];
+
 export const perp = {
-  markets: () => qevalJSON<PerpMarket[]>(PATHS.perp, "MarketsJSON()").then((ms) => ms.map((m) => ({ ...m, name: m.name.replace(/^Hearth /, "") }))),
+  // paused markets are retired (SOL); GNOT, the gno.land token, leads
+  markets: () => qevalJSON<PerpMarket[]>(PATHS.perp, "MarketsJSON()").then((ms) =>
+    ms.filter((m) => !m.paused)
+      .map((m) => ({ ...m, name: m.symbol === "GNOT" ? "gno.land" : m.name.replace(/^Hearth /, "") }))
+      .sort((a, b) => MARKET_ORDER.indexOf(a.symbol) - MARKET_ORDER.indexOf(b.symbol))),
   positions: (addr: string) => qevalJSON<PerpPosition[]>(PATHS.perp, `PositionsJSON("${addr}")`),
   open: () => qevalJSON<PerpPosition[]>(PATHS.perp, "OpenPositionsJSON(0, 200)"),
   fills: (n = 120) => qevalJSON<Fill[]>(PATHS.perp, `TradesJSON(${n})`),
@@ -215,6 +221,31 @@ export function toCandles(points: PricePoint[], granularity: number, until = Dat
   return out.slice(-400);
 }
 
+/** GNOT is not on Coinbase: build candles from CoinGecko's price series (5-minute points for a day, hourly for a week). */
+export async function geckoCandles(id: string, granularity: number): Promise<Candle[]> {
+  const days = granularity >= 3600 ? 7 : 1;
+  const res = await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=${days}`);
+  if (!res.ok) throw new Error("index candles unavailable");
+  const { prices } = (await res.json()) as { prices: [number, number][] };
+  const g = Math.max(granularity, days === 1 ? 300 : 3600);
+  const out = new Map<number, Candle>();
+  for (const [ms, p] of prices) {
+    const t = Math.floor(ms / 1000 / g) * g;
+    const c = out.get(t);
+    if (!c) out.set(t, { time: t, open: p, high: p, low: p, close: p });
+    else { c.high = Math.max(c.high, p); c.low = Math.min(c.low, p); c.close = p; }
+  }
+  const candles = [...out.values()].sort((a, b) => a.time - b.time);
+  // open each candle at the previous close so the series reads as continuous
+  for (let i = 1; i < candles.length; i++) {
+    const c = candles[i];
+    c.open = candles[i - 1].close;
+    c.high = Math.max(c.high, c.open);
+    c.low = Math.min(c.low, c.open);
+  }
+  return candles;
+}
+
 export async function chartData(symbol: string, granularity: number): Promise<{ candles: Candle[]; source: string; mark: PricePoint[] }> {
   const meta = PERP_META[symbol];
   const markP = oracleHistory(meta.oracleKey).catch(() => [] as PricePoint[]);
@@ -222,6 +253,14 @@ export async function chartData(symbol: string, granularity: number): Promise<{ 
     try {
       const [candles, mark] = await Promise.all([indexCandles(meta.coinbase, granularity), markP]);
       return { candles, source: "Index: Coinbase " + meta.coinbase, mark };
+    } catch {
+      /* fall through to oracle candles */
+    }
+  }
+  if (meta.coingecko) {
+    try {
+      const [candles, mark] = await Promise.all([geckoCandles(meta.coingecko, granularity), markP]);
+      return { candles, source: "Index: CoinGecko GNOT-USD", mark };
     } catch {
       /* fall through to oracle candles */
     }

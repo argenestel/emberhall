@@ -25,11 +25,10 @@ export const HUSD_KEY = `${PATHS.husd}.HUSD`;
 export const HLUM_KEY = `${PATHS.hlum}.HLUM`;
 
 /** Perp markets: oracle key and, where one exists, a public market used for the index chart. */
-export const PERP_META: Record<string, { oracleKey: string; coinbase?: string; color: string; digits: number }> = {
+export const PERP_META: Record<string, { oracleKey: string; coinbase?: string; coingecko?: string; color: string; digits: number }> = {
   BTC: { oracleKey: "BTC", coinbase: "BTC-USD", color: "#f2a650", digits: 1 },
   ETH: { oracleKey: "ETH", coinbase: "ETH-USD", color: "#9aa7ff", digits: 2 },
-  SOL: { oracleKey: "SOL", coinbase: "SOL-USD", color: "#7fd8c4", digits: 3 },
-  GNOT: { oracleKey: "ugnot", color: "#e8dcc4", digits: 5 },
+  GNOT: { oracleKey: "ugnot", coingecko: "gno-land", color: "#e8dcc4", digits: 5 },
   HLUM: { oracleKey: HLUM_KEY, color: "#c9b2ff", digits: 4 },
 };
 
