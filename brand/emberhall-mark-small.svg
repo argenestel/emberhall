@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="glow" cx="256" cy="318" r="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f29b3c" stop-opacity=".5"/>
+      <stop offset=".5" stop-color="#c9512c" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#0e1220" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141a2c"/>
+      <stop offset="1" stop-color="#0b0f1a"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ecd6"/>
+      <stop offset="1" stop-color="#d9c8a4"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#c9512c"/>
+      <stop offset=".55" stop-color="#f29b3c"/>
+      <stop offset="1" stop-color="#ffd98a"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffd98a"/>
+      <stop offset="1" stop-color="#fff6de"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <!-- light spilling onto the floor -->
+    <ellipse cx="256" cy="424" rx="150" ry="18" fill="#f29b3c" opacity=".22"/>
+  </g>
+  <!-- stone arch with joints -->
+  <path d="M124 416V238a132 132 0 0 1 264 0v178" fill="none" stroke="url(#stone)" stroke-width="38" stroke-linecap="butt"/>
+  <!-- keystone -->
+  <path d="M232 76h48l-8 52h-32z" fill="url(#stone)" stroke="#0e1220" stroke-width="6" stroke-linejoin="round"/>
+  <!-- hearthstone -->
+  <rect x="92" y="412" width="328" height="28" rx="6" fill="url(#stone)"/>
+  <!-- flame -->
+  <path d="M256 172c34 44 70 74 70 128a70 70 0 0 1-140 0c0-31 15-51 30-65 5 23 13 35 28 41-7-35 3-70 12-104z" fill="url(#flame)"/>
+  <path d="M258 266c15 20 30 33 30 56a31 31 0 0 1-62 0c0-14 7-23 13-29 2 10 6 16 12 18-3-16 2-31 7-45z" fill="url(#core)"/>
+  <!-- sparks -->
+  <circle cx="308" cy="164" r="9" fill="#f29b3c"/>
+  <circle cx="214" cy="154" r="6" fill="#ffd98a"/>
+  
+</svg>

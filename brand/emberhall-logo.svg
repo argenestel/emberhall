@@ -1,10 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="glow" cx="256" cy="330" r="210" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f29b3c" stop-opacity=".42"/>
-      <stop offset=".55" stop-color="#c9512c" stop-opacity=".12"/>
+    <radialGradient id="glow" cx="256" cy="318" r="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f29b3c" stop-opacity=".5"/>
+      <stop offset=".5" stop-color="#c9512c" stop-opacity=".14"/>
       <stop offset="1" stop-color="#0e1220" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141a2c"/>
+      <stop offset="1" stop-color="#0b0f1a"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ecd6"/>
+      <stop offset="1" stop-color="#d9c8a4"/>
+    </linearGradient>
     <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
       <stop offset="0" stop-color="#c9512c"/>
       <stop offset=".55" stop-color="#f29b3c"/>
@@ -12,22 +20,31 @@
     </linearGradient>
     <linearGradient id="core" x1="0" y1="1" x2="0" y2="0">
       <stop offset="0" stop-color="#ffd98a"/>
-      <stop offset="1" stop-color="#fff4d6"/>
+      <stop offset="1" stop-color="#fff6de"/>
     </linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="96" fill="#0e1220"/>
-  <rect width="512" height="512" rx="96" fill="url(#glow)"/>
-  <!-- the hall: a stone arch -->
-  <path d="M120 420V236a136 136 0 0 1 272 0v184" fill="none" stroke="#efe3c8" stroke-width="26" stroke-linecap="round"/>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <!-- light spilling onto the floor -->
+    <ellipse cx="256" cy="424" rx="150" ry="18" fill="#f29b3c" opacity=".22"/>
+  </g>
+  <!-- stone arch with joints -->
+  <path d="M124 416V238a132 132 0 0 1 264 0v178" fill="none" stroke="url(#stone)" stroke-width="30" stroke-linecap="butt"/>
+  <g stroke="#0e1220" stroke-width="5" stroke-linecap="round" opacity=".85">
+    <path d="M109 300h30M373 300h30M109 360h30M373 360h30"/>
+    <path d="M151.8 189.4L121.0 175.0 M190.0 143.8L170.5 115.9 M322.0 143.8L341.5 115.9 M360.2 189.4L391.0 175.0"/>
+  </g>
   <!-- keystone -->
-  <path d="M234 70h44l-7 50h-30z" fill="#efe3c8" stroke="#0e1220" stroke-width="6" stroke-linejoin="round"/>
-  <!-- hearth floor -->
-  <path d="M96 420h320" stroke="#efe3c8" stroke-width="26" stroke-linecap="round"/>
+  <path d="M232 76h48l-8 52h-32z" fill="url(#stone)" stroke="#0e1220" stroke-width="6" stroke-linejoin="round"/>
+  <!-- hearthstone -->
+  <rect x="92" y="412" width="328" height="28" rx="6" fill="url(#stone)"/>
   <!-- flame -->
-  <path d="M256 168c34 44 70 74 70 128a70 70 0 0 1-140 0c0-31 15-51 30-65 5 23 13 35 28 41-7-35 3-70 12-104z" fill="url(#flame)"/>
-  <path d="M258 262c15 20 30 33 30 56a31 31 0 0 1-62 0c0-14 7-23 13-29 2 10 6 16 12 18-3-16 2-31 7-45z" fill="url(#core)"/>
-  <!-- rising sparks -->
-  <circle cx="306" cy="160" r="9" fill="#f29b3c"/>
-  <circle cx="216" cy="150" r="6" fill="#ffd98a"/>
-  <circle cx="282" cy="130" r="4.5" fill="#ffd98a" opacity=".85"/>
+  <path d="M256 172c34 44 70 74 70 128a70 70 0 0 1-140 0c0-31 15-51 30-65 5 23 13 35 28 41-7-35 3-70 12-104z" fill="url(#flame)"/>
+  <path d="M258 266c15 20 30 33 30 56a31 31 0 0 1-62 0c0-14 7-23 13-29 2 10 6 16 12 18-3-16 2-31 7-45z" fill="url(#core)"/>
+  <!-- sparks -->
+  <circle cx="308" cy="164" r="9" fill="#f29b3c"/>
+  <circle cx="214" cy="154" r="6" fill="#ffd98a"/>
+  <circle cx="284" cy="132" r="4.5" fill="#ffd98a" opacity=".85"/>
 </svg>
