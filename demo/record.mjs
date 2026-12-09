@@ -69,6 +69,7 @@ async function smoothScrollTo(selector, ms = 1600, offset = 90) {
 
 async function go(url, settle = 3500) {
   await page.goto(url, { waitUntil: "networkidle" }).catch(() => {});
+  await page.evaluate(() => window.scrollTo(0, 0));
   await sleep(settle);
 }
 
@@ -88,7 +89,7 @@ const scenes = {
     await go(SITE + "/#/", 2500);
     const c = await capture("02-board");
     await sleep(500);
-    await smoothScrollTo(".board", 1800, 120);
+    await smoothScrollTo(".board", 1800, 150);
     await sleep(2600);
     await shot("02-board");
     await page.hover(".board-row:nth-child(3)").catch(() => {});
