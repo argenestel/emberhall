@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CHAIN, PERP_META, REPO_URL } from "../config";
-import { TokenIcon, ThemeButton, WalletButton } from "../components/bits";
+import { TokenIcon, WalletButton } from "../components/bits";
 import { Roll } from "../components/motion";
 import { Logo, NAV } from "../components/Shell";
 import { ago } from "../lib/format";
@@ -46,7 +46,7 @@ function FillCards({ fills }: { fills: Fill[] }) {
 }
 
 const SCENES = [
-  { route: "trade/GNOT", label: "Trade", title: "Go long or short GNOT", art: "final-dawn.webp", text: "Trade GNOT, plus BTC and ETH, against one shared vault." },
+  { route: "trade/GNOT", label: "Trade", title: "Go long or short GNOT", art: "trade-night.webp", text: "Trade GNOT, plus BTC and ETH, against one shared vault." },
   { route: "lend", label: "Lend", title: "Earn on idle tokens", art: "card-borrow.webp", text: "Supply GNOT or test tokens, borrow against them, watch your health factor." },
   { route: "vault", label: "Vault", title: "Back the market", art: "card-supply.webp", text: "Deposit into the vault that takes the other side of every trade." },
   { route: "liquidations", label: "Keep", title: "Keep it solvent", art: "card-health.webp", text: "Positions near liquidation are public. Anyone can close one for a fee." },
@@ -67,19 +67,18 @@ function Gallery({ go }: { go: (r: string) => void }) {
   );
 }
 
-export function Landing({ theme, toggleTheme, go }: { theme: string; toggleTheme: () => void; go: (r: string) => void }) {
+export function Landing({ go }: { theme?: string; toggleTheme?: () => void; go: (r: string) => void }) {
   const { perpMarkets, fills, vault, markets, openPositions } = useHearth();
   const volume = perpMarkets.reduce((s, m) => s + m.volume, 0);
   const lent = markets.reduce((s, m) => s + (m.totalSupply * m.price) / 10 ** m.decimals, 0) / 1e8;
 
   return (
     <div className="landing">
-      <section className="chero" style={{ backgroundImage: "url(art/hero-day.webp)" }}>
+      <section className="chero" style={{ backgroundImage: "url(art/hero-night.webp)" }}>
         <header className="c-top">
           <a className="brand" href="#/"><Logo size={30} /><span className="brand-name">Emberhall</span></a>
           <nav className="c-nav" aria-label="Main">{NAV.slice(0, 4).map((n) => <a key={n.route} href={`#/${n.route}`}>{n.label}</a>)}</nav>
           <div className="top-right">
-            <ThemeButton theme={theme} toggle={toggleTheme} className="icon-btn glassy" />
             <WalletButton />
           </div>
         </header>
@@ -119,10 +118,12 @@ export function Landing({ theme, toggleTheme, go }: { theme: string; toggleTheme
           <Explainer markets={perpMarkets} />
         </section>
 
-        <section className="p-section">
-          <h2 className="p-title">Plain Gno underneath.</h2>
-          <p className="p-sub">Six packages and a small bot server. Every number on this page comes from one of them.</p>
-          <div className="leads">
+        <section className="p-section wide">
+          <div className="band" style={{ backgroundImage: "url(art/final-dawn.webp)" }}>
+            <h2>Plain Gno underneath.</h2>
+            <p>Six packages and a small bot server. Every number on this page comes from one of them.</p>
+          </div>
+          <div className="leads narrow">
             <p><b>Perp realm —</b> positions, open interest, funding and the vault live in one realm. <a className="link" href={`${CHAIN.gnoweb}/r/${NS}/hearth/perp`} target="_blank" rel="noreferrer">View on gnoweb</a></p>
             <p><b>Lending pool —</b> a Compound-style money market built on a reusable math package. <a className="link" href={`${CHAIN.gnoweb}/r/${NS}/hearth/pool`} target="_blank" rel="noreferrer">View on gnoweb</a></p>
             <p><b>Bots —</b> a feeder publishes real prices, a keeper liquidates, and four labelled bots keep the markets moving. <a className="link" href={REPO_URL} target="_blank" rel="noreferrer">Read the source</a></p>

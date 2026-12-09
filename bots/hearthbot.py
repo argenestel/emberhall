@@ -322,11 +322,11 @@ class Keeper(threading.Thread):
 
 PERSONAS = {
     # name: markets weights, leverage range, margin range (HUSD), style
-    # GNOT is the main market: every bot trades it most
-    "bot-ember": ({"GNOT": 5, "BTC": 3, "ETH": 2}, (5, 15), (60, 400), "momentum"),
-    "bot-ash": ({"GNOT": 6, "ETH": 2, "HLUM": 1}, (3, 8), (80, 500), "contrarian"),
-    "bot-cinder": ({"GNOT": 4, "HLUM": 3, "BTC": 2}, (10, 20), (20, 120), "degen"),
-    "bot-flint": ({"GNOT": 4, "BTC": 2, "ETH": 2}, (2, 4), (300, 1500), "swing"),
+    # gno.land tokens first: GNOT is the main market, HLUM the GRC20 test token; BTC and ETH only now and then
+    "bot-ember": ({"GNOT": 7, "HLUM": 2, "BTC": 1}, (5, 15), (60, 400), "momentum"),
+    "bot-ash": ({"GNOT": 8, "HLUM": 2}, (3, 8), (80, 500), "contrarian"),
+    "bot-cinder": ({"GNOT": 5, "HLUM": 4, "ETH": 1}, (10, 20), (20, 120), "degen"),
+    "bot-flint": ({"GNOT": 7, "HLUM": 2, "BTC": 1}, (2, 4), (300, 1500), "swing"),
 }
 MAX_LEV = {"BTC": 25, "ETH": 25, "SOL": 20, "GNOT": 10, "HLUM": 10}
 

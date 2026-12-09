@@ -126,12 +126,12 @@ export function HealthChip({ value }: { value: number }) {
 }
 
 export function useTheme(): ["day" | "night", () => void] {
-  const [theme, setTheme] = useState<"day" | "night">(() => (localStorage.getItem("hearth:theme") as any) || "night");
+  // dark only: the night palette is the product's look
+  const [theme] = useState<"day" | "night">("night");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("hearth:theme", theme);
   }, [theme]);
-  return [theme, () => setTheme((t) => (t === "day" ? "night" : "day"))];
+  return [theme, () => {}];
 }
 
 export function ThemeButton({ theme, toggle, className = "icon-btn" }: { theme: string; toggle: () => void; className?: string }) {

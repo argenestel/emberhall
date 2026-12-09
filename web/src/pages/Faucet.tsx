@@ -34,7 +34,7 @@ export function Faucet() {
   ];
   return (
     <div className="page" style={{ maxWidth: 980 }}>
-      <Banner art="hero-day.webp" focus="50% 60%" title="Test tokens">
+      <Banner art="faucet-night.webp" focus="50% 55%" title="Test tokens">
         Emberhall runs on the {CHAIN.chainId} testnet, so nothing here has value. Get <b>GNOT</b> for gas first, then <b>HUSD</b> to trade and lend,
         and <b>HLUM</b> if you want collateral whose price swings.
       </Banner>

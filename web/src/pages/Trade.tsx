@@ -297,6 +297,10 @@ function Ticket({ m }: { m: PerpMarket }) {
           {!address ? "Connect wallet" : busy ? "Confirm in Adena…" : problem ?? `${long ? "Long" : "Short"} ${m.symbol} · $${money(size, 0)}`}
         </button>
         <p className="ticket-note">Fills at the oracle price plus a {(m.spreadBps / 100).toFixed(2)}% spread. The Emberhall vault takes the other side. Approval and order go in one transaction.</p>
+        <a className="ticket-art" href="#/" style={{ backgroundImage: "url(art/card-health.webp)" }}>
+          <b>How far can the price move?</b>
+          <span>See your liquidation price against the last five days of Bitcoin ›</span>
+        </a>
       </div>
       <div className="acct num">
         <div className="row"><span className="faint">Wallet</span><span>{address ? `${money(bal)} HUSD` : "Not connected"}</span></div>
@@ -343,6 +347,7 @@ function Empty({ me, text }: { me: string | null; text: string }) {
   const { connect } = useHearth();
   return (
     <div className="empty">
+      <div className="vignette" style={{ backgroundImage: "url(art/card-health.webp)" }} aria-hidden />
       <b>{me ? "Nothing here yet" : "Connect a wallet"}</b>
       <p>{me ? text : "Emberhall works with the Adena wallet. Your positions belong to your address and only you can close them."}</p>
       {!me && <button className="btn btn-ember btn-sm" onClick={connect}>Connect wallet</button>}

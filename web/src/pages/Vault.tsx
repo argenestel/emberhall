@@ -45,7 +45,7 @@ export function Vault() {
   const max = mode === "deposit" ? bal : vault?.lpValue ?? 0;
   return (
     <div className="page">
-      <Banner art="final-dawn.webp" focus="50% 40%" title="The liquidity vault">
+      <Banner art="card-supply.webp" focus="50% 45%" title="The liquidity vault">
         Every perp trade on Emberhall is made against this vault. It holds <b>${money(vault?.nav ?? 0, 0)}</b> after what traders are owed,
         has earned <b>${money(vault?.feesEarned ?? 0)}</b> in fees, and traders are{" "}
         <b>{(vault?.traderPnl ?? 0) >= 0 ? "up" : "down"} ${money(Math.abs(vault?.traderPnl ?? 0))}</b> against it on <b>${money(oi, 0)}</b> of open positions.

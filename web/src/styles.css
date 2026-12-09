@@ -359,19 +359,19 @@ input { font: inherit; color: inherit; }
 
 /* ------------------------------------------------------------ landing
    A painted scene up top with live fills floating over it as frosted cards, then calm paper sections. */
-.landing { background: #f4f3ef; overflow-x: hidden; }
-.chero { position: relative; min-height: 100vh; max-height: 980px; background: #87a9c9 center 40% / cover no-repeat; color: #fff; overflow: hidden; }
+.landing { background: #0c0f15; overflow-x: hidden; }
+.chero { position: relative; min-height: 100vh; max-height: 980px; background: #0e1220 center 45% / cover no-repeat; color: #fff; overflow: hidden; }
 .chero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(100deg, rgba(14, 22, 34, 0.55) 0%, rgba(14, 22, 34, 0.18) 42%, transparent 62%), linear-gradient(180deg, rgba(14, 22, 34, 0.35) 0%, transparent 22%); }
+  background: linear-gradient(100deg, rgba(8, 11, 20, 0.72) 0%, rgba(8, 11, 20, 0.3) 45%, transparent 65%), linear-gradient(180deg, rgba(8, 11, 20, 0.5) 0%, transparent 22%, transparent 72%, #0c0f15 100%); }
 .c-top { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; height: 76px; padding: 0 30px; display: flex; align-items: center; gap: 22px; }
 .c-top .brand-name { font-size: 21px; color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25); }
 .c-nav { display: flex; gap: 8px; margin-left: auto; }
 .c-nav a, .pill-glass, .icon-btn.glassy {
-  background: rgba(40, 70, 110, 0.28); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); text-shadow: 0 1px 6px rgba(10, 20, 35, 0.35);
+  background: rgba(18, 24, 40, 0.42); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); text-shadow: none;
   backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
 }
 .c-nav a { height: 40px; padding: 0 18px; border-radius: 10px; display: inline-flex; align-items: center; font-weight: 550; transition: background 0.2s; }
-.c-nav a:hover, .pill-glass:hover { background: rgba(40, 70, 110, 0.42); }
+.c-nav a:hover, .pill-glass:hover { background: rgba(18, 24, 40, 0.62); }
 .c-top .top-right { margin-left: 8px; }
 .c-top .btn-ember { background: #fff; color: #1d1d1b; height: 40px; border-radius: 10px; padding: 0 16px; box-shadow: 0 6px 20px rgba(10, 20, 35, 0.16); }
 .c-top .btn-ember:hover { background: #fff; }
@@ -387,8 +387,8 @@ input { font: inherit; color: inherit; }
 .glass-stack { position: absolute; z-index: 2; right: max(30px, calc((100vw - 1240px) / 2 + 30px)); bottom: 14vh; width: 360px; display: grid; gap: 10px; }
 .glass-card {
   display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px;
-  background: rgba(255, 255, 255, 0.72); color: #1d1d1b; border: 1px solid rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 10px 30px rgba(10, 20, 35, 0.16);
+  background: rgba(14, 18, 28, 0.6); color: #f1ece2; border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
   animation: cardin 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .glass-card:nth-child(2) { animation-delay: 0.12s; }
@@ -396,29 +396,27 @@ input { font: inherit; color: inherit; }
 .glass-card.fresh { animation: cardin 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, ping 2s ease-out; }
 @keyframes cardin { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
 @keyframes ping { from { box-shadow: 0 0 0 3px rgba(224, 130, 61, 0.55), 0 10px 30px rgba(10, 20, 35, 0.16); } }
-.gc-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: rgba(255, 255, 255, 0.85); }
+.gc-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: rgba(255, 255, 255, 0.08); }
 .gc-body { display: grid; min-width: 0; }
 .gc-body b { font-size: 14px; font-weight: 650; }
-.gc-body span { font-size: 12.5px; color: #5b5a55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gc-time { align-self: start; font-size: 12px; color: #77756f; }
+.gc-body span { font-size: 12.5px; color: #b9b4aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-time { align-self: start; font-size: 12px; color: #8f8a80; }
 .chero-status {
   position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-  padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 550; color: #1d1d1b; background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 20px rgba(10, 20, 35, 0.14);
+  padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 550; color: #f1ece2; background: rgba(14, 18, 28, 0.62); border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
-/* paper: the light half of the landing. Re-points the shared tokens so the board and explainer follow. */
+/* the sections under the painting: deep night, panels a step lighter, warm text */
 .paper {
-  --night: #f4f3ef; --slate: #ffffff; --slate-2: #f7f6f2; --slate-3: #ecebe5; --seam: #e5e2da; --seam-2: #d3cfc5;
-  --parch: #262624; --parch-2: #5b5a55; --parch-3: #85837c; --moss: #1f8f57; --rust: #cf4438; --ember: #c66626; --ember-hi: #b35a1f;
-  --ink-on-ember: #fff; --warn: #a36a00;
-  background: var(--night); color: var(--parch); color-scheme: light;
+  --night: #0c0f15; --slate: #13171f; --slate-2: #191e28; --slate-3: #222833; --seam: #222833; --seam-2: #303745;
+  background: var(--night); color: var(--parch);
 }
 .p-section { max-width: 1140px; margin: 0 auto; padding: 96px 30px 24px; }
 .p-section.wide { max-width: 1400px; }
 .p-title { font-size: clamp(30px, 3.3vw, 44px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; text-align: center; margin: 0 auto 14px; max-width: 24ch; }
 .p-sub { font-size: 17px; line-height: 1.6; color: var(--parch-2); text-align: center; margin: 0 auto 40px; max-width: 60ch; }
-.frame { background: #fff; border: 1px solid var(--seam); border-radius: 18px; padding: 10px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02), 0 20px 50px rgba(40, 36, 28, 0.07); }
+.frame { background: var(--slate); border: 1px solid var(--seam); border-radius: 18px; padding: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
 .frame .board { border: 0; }
 .leads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 44px; }
 .leads p { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--parch-2); }
@@ -430,8 +428,8 @@ input { font: inherit; color: inherit; }
 }
 .g-card.open { flex-grow: 3.2; }
 .g-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 16, 26, 0.45) 0%, transparent 35%, transparent 60%, rgba(10, 16, 26, 0.55) 100%); }
-.g-pill { position: absolute; z-index: 1; left: 14px; top: 14px; display: inline-flex; gap: 6px; align-items: center; padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.88); color: #1d1d1b; font-size: 13px; font-weight: 600; }
-.g-pill .faint { color: #85837c; }
+.g-pill { position: absolute; z-index: 1; left: 14px; top: 14px; display: inline-flex; gap: 6px; align-items: center; padding: 5px 11px; border-radius: 999px; background: rgba(14, 18, 28, 0.62); color: #f1ece2; border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(10px); font-size: 13px; font-weight: 600; }
+.g-pill .faint { color: #a8a39a; }
 .g-text { position: absolute; z-index: 1; left: 22px; right: 22px; bottom: 22px; display: grid; gap: 6px; opacity: 0; transform: translateY(8px); transition: opacity 0.4s 0.1s, transform 0.4s 0.1s; }
 .g-card.open .g-text { opacity: 1; transform: none; }
 .g-text b { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35); }
@@ -507,3 +505,30 @@ input { font: inherit; color: inherit; }
 @media (max-width: 1760px) { .strip .stat.opt { display: none; } }
 @media (max-width: 1640px) { .strip .stat.vol, .strip .stat.ora { display: none; } .mtabs button { padding: 0 7px; } }
 @media (max-width: 1400px) { .mtabs { display: none; } }
+
+/* ------------------------------------------------------------ paintings inside the app */
+/* the terminal's market strip sits on the harbor at night; numbers stay on the dark left */
+.term > .strip {
+  background: linear-gradient(90deg, var(--slate) 0%, color-mix(in srgb, var(--slate) 90%, transparent) 36%, color-mix(in srgb, var(--slate) 30%, transparent) 75%, color-mix(in srgb, var(--slate) 10%, transparent) 100%),
+    url(/art/trade-night.webp) right 62% / cover no-repeat, var(--slate);
+}
+.term > .strip .mtabs button { background: rgba(12, 15, 21, 0.55); backdrop-filter: blur(6px); }
+.term > .strip .mtabs button.on { background: rgba(12, 15, 21, 0.8); }
+.term > .strip .mtabs button:hover { background: rgba(12, 15, 21, 0.75);
+}
+.ticket-art {
+  position: relative; display: grid; align-content: end; gap: 3px; min-height: 150px; padding: 14px; margin-top: 4px; border-radius: 10px; overflow: hidden;
+  background: center / cover no-repeat; color: #fff; border: 1px solid var(--seam);
+}
+.ticket-art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(8, 11, 18, 0.88) 100%); }
+.ticket-art > * { position: relative; }
+.ticket-art b { font-size: 14.5px; font-weight: 650; }
+.ticket-art span { font-size: 12.5px; color: rgba(255, 255, 255, 0.82); }
+.ticket-art:hover { border-color: var(--seam-2); }
+.empty .vignette { width: 92px; height: 92px; border-radius: 18px; background: center / cover no-repeat; border: 1px solid var(--seam-2); margin-bottom: 4px; }
+.band { position: relative; min-height: 420px; border-radius: 18px; overflow: hidden; background: center 45% / cover no-repeat; display: grid; align-content: end; padding: 44px; }
+.band::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 11, 18, 0.1) 30%, rgba(8, 11, 18, 0.85) 100%); }
+.band > * { position: relative; }
+.band h2 { font-size: clamp(30px, 3.3vw, 44px); font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px; color: #fff; }
+.band p { font-size: 17px; color: rgba(255, 255, 255, 0.85); margin: 0; max-width: 56ch; }
+.leads.narrow { max-width: 1140px; margin-left: auto; margin-right: auto; }

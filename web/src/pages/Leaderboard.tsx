@@ -11,7 +11,7 @@ export function Leaderboard() {
   useEffect(() => { perp.leaderboard(30).then(setRows).catch(() => setRows([])); }, [lastUpdate > 0 ? Math.floor(lastUpdate / 30000) : 0]);
   return (
     <div className="page">
-      <Banner art="card-borrow.webp" focus="50% 45%" title="Leaderboard">
+      <Banner art="leaderboard-night.webp" focus="50% 45%" title="Leaderboard">
         Ranked by realized profit after fees and funding, read from the perp realm. <b>{rows?.length ?? "…"}</b> traders have filled{" "}
         <b>${money(rows?.reduce((s, r) => s + r.volume, 0) ?? 0, 0)}</b> so far. Accounts run by Emberhall's bot server are marked as bots.
       </Banner>

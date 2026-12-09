@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CHAIN, REPO_URL } from "../config";
 import { ago } from "../lib/format";
 import { useHearth } from "../lib/store";
-import { ThemeButton, WalletButton } from "./bits";
+import { WalletButton } from "./bits";
 
 export const NAV = [
   { route: "trade", label: "Trade" },
@@ -17,8 +17,8 @@ export function Logo({ size = 26 }: { size?: number }) {
   return <img src="favicon.svg" width={size} height={size} alt="" aria-hidden style={{ display: "block", borderRadius: size * 0.19 }} />;
 }
 
-export function Shell({ route, go, theme, toggleTheme, children }: {
-  route: string; go: (r: string) => void; theme: string; toggleTheme: () => void; children: ReactNode;
+export function Shell({ route, go, children }: {
+  route: string; go: (r: string) => void; theme?: string; toggleTheme?: () => void; children: ReactNode;
 }) {
   const section = route.split("/")[0];
   const links = NAV.map((n) => (
@@ -36,7 +36,6 @@ export function Shell({ route, go, theme, toggleTheme, children }: {
           <nav className="nav" aria-label="Main">{links}</nav>
           <div className="top-right">
             <span className="netpill"><span className="dot live" /> {CHAIN.chainId}</span>
-            <ThemeButton theme={theme} toggle={toggleTheme} />
             <WalletButton />
           </div>
         </header>

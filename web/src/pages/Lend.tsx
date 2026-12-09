@@ -17,7 +17,7 @@ export function Lend() {
 
   return (
     <div className="page">
-      <Banner art="card-supply.webp" focus="50% 60%" title="Lend and borrow">
+      <Banner art="card-borrow.webp" focus="50% 55%" title="Lend and borrow">
         <b>{usd(totalSupplied)}</b> is supplied across {markets.map((m) => m.symbol).join(", ")} and <b>{usd(totalBorrowed)}</b> is borrowed against it.
         {best ? <> {best.symbol} pays the most right now, <b>{pct(best.supplyRateBps)}</b> a year.</> : null}
         {account && account.debt > 0 ? <> Your health factor is <b>{hf(account.healthFactor)}</b>; below 1.00 anyone can liquidate you.</> : " Borrowing is safe while your health factor stays above 1.00."}
@@ -87,6 +87,7 @@ export function Lend() {
           <div className="panel-head"><h3>Your account</h3></div>
           {!address ? (
             <div className="empty">
+              <div className="vignette" style={{ backgroundImage: "url(art/card-supply.webp)" }} aria-hidden />
               <b>Connect a wallet</b>
               <p>See what you have supplied, what you owe and how far you are from liquidation.</p>
               <button className="btn btn-ember btn-sm" onClick={connect}>Connect wallet</button>
