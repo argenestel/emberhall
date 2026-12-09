@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { NATIVE_KEY, tokenRealm } from "../config";
 import { connect as adenaConnect, currentAddress, hasAdena } from "./adena";
 import { grc20Balance, pool, ugnotBalance, type AccountView, type Activity, type Market, type RiskRow, type Stats } from "./gno";
+import { perp, type Fill, type PerpMarket, type PerpPosition, type VaultView } from "./perp";
 
 export interface Toast {
   id: number;
@@ -22,6 +23,13 @@ interface HearthState {
   account: AccountView | null;
   wallet: Record<string, number>; // market key -> wallet balance (base units)
   adena: boolean;
+  perpMarkets: PerpMarket[];
+  fills: Fill[];
+  vault: VaultView | null;
+  openPositions: PerpPosition[];
+  myPositions: PerpPosition[];
+  perpAddress: string | null;
+  lastUpdate: number;
   connect: () => Promise<void>;
   disconnect: () => void;
   refresh: () => Promise<void>;
@@ -44,6 +52,12 @@ export function HearthProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<AccountView | null>(null);
   const [wallet, setWallet] = useState<Record<string, number>>({});
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [perpMarkets, setPerpMarkets] = useState<PerpMarket[]>([]);
+  const [fills, setFills] = useState<Fill[]>([]);
+  const [vault, setVault] = useState<VaultView | null>(null);
+  const [openPositions, setOpenPositions] = useState<PerpPosition[]>([]);
+  const [perpAddress, setPerpAddress] = useState<string | null>(null);
+  const [lastUpdate, setLastUpdate] = useState(0);
   const toastId = useRef(0);
 
   const toast = useCallback((t: Omit<Toast, "id">) => {
@@ -55,7 +69,16 @@ export function HearthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const [ms, st, act, risk] = await Promise.all([pool.markets(), pool.stats(), pool.activity(), pool.atRisk(25)]);
+      const [ms, st, act, risk, pm, fl, vt, op] = await Promise.all([
+        pool.markets(), pool.stats(), pool.activity(), pool.atRisk(25),
+        perp.markets(), perp.fills(120), perp.vault(address), perp.open(),
+      ]);
+      setPerpMarkets(pm);
+      setFills(fl);
+      setVault(vt);
+      setOpenPositions(op);
+      setLastUpdate(Date.now());
+      if (!perpAddress) perp.address().then(setPerpAddress).catch(() => {});
       setMarkets(ms);
       setStats(st);
       setActivity(act);
@@ -81,11 +104,11 @@ export function HearthProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [address, poolAddress]);
+  }, [address, poolAddress, perpAddress]);
 
   useEffect(() => {
     refresh();
-    const t = setInterval(refresh, 8000);
+    const t = setInterval(refresh, 6000);
     return () => clearInterval(t);
   }, [refresh]);
 
@@ -118,8 +141,11 @@ export function HearthProvider({ children }: { children: ReactNode }) {
     () => ({
       loading, error, markets, stats, activity, atRisk, poolAddress, address, account, wallet,
       adena: hasAdena(), connect, disconnect, refresh, toasts, toast, dismiss,
+      perpMarkets, fills, vault, openPositions, perpAddress, lastUpdate,
+      myPositions: address ? openPositions.filter((p) => p.owner === address) : [],
     }),
-    [loading, error, markets, stats, activity, atRisk, poolAddress, address, account, wallet, connect, disconnect, refresh, toasts, toast, dismiss],
+    [loading, error, markets, stats, activity, atRisk, poolAddress, address, account, wallet, connect, disconnect, refresh, toasts, toast, dismiss,
+      perpMarkets, fills, vault, openPositions, perpAddress, lastUpdate],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

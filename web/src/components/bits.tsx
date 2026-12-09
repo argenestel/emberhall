@@ -4,16 +4,20 @@ import { hf, hfTone, short } from "../lib/format";
 import { useHearth } from "../lib/store";
 
 const TOKEN_COLORS: Record<string, [string, string]> = {
-  GNOT: ["#171717", "#f0a64a"],
-  HUSD: ["#2f7a55", "#e9f5ee"],
-  HLUM: ["#3b3f8f", "#e7d9ff"],
+  GNOT: ["#1c1a17", "#f0a64a"],
+  HUSD: ["#21614a", "#e9f5ee"],
+  HLUM: ["#383c86", "#e7d9ff"],
+  BTC: ["#3a2611", "#f2a650"],
+  ETH: ["#24294a", "#b7c0ff"],
+  SOL: ["#123a36", "#7fd8c4"],
 };
+const GLYPH: Record<string, string> = { BTC: "₿", ETH: "Ξ", SOL: "◎" };
 
 export function TokenIcon({ symbol, size = 34 }: { symbol: string; size?: number }) {
   const [bg, fg] = TOKEN_COLORS[symbol] ?? ["#6b6b6b", "#fff"];
   return (
     <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden>
-      <rect width="34" height="34" rx="10" fill={bg} />
+      <rect width="34" height="34" rx="17" fill={bg} />
       {symbol === "GNOT" ? (
         <path d="M17 8c2.6 3.4 5.3 5.6 5.3 9.6a5.3 5.3 0 0 1-10.6 0c0-2.3 1.1-3.8 2.3-4.9.3 1.7 1 2.6 2.1 3-.5-2.6.2-5.2.9-7.7Z" fill={fg} />
       ) : symbol === "HUSD" ? (
@@ -25,6 +29,8 @@ export function TokenIcon({ symbol, size = 34 }: { symbol: string; size?: number
             <rect key={a} x="16.2" y="6" width="1.6" height="4" rx="0.8" transform={`rotate(${a} 17 17)`} />
           ))}
         </g>
+      ) : GLYPH[symbol] ? (
+        <text x="17" y="23.5" textAnchor="middle" fontSize="18" fontWeight="600" fill={fg} fontFamily="system-ui, sans-serif">{GLYPH[symbol]}</text>
       ) : (
         <text x="17" y="22" textAnchor="middle" fontSize="13" fontWeight="700" fill={fg}>{symbol.slice(0, 2)}</text>
       )}
@@ -88,7 +94,7 @@ export function useTheme(): ["day" | "night", () => void] {
 export function ThemeButton({ theme, toggle, className = "icon-btn" }: { theme: string; toggle: () => void; className?: string }) {
   return (
     <button className={className} onClick={toggle} aria-label="Toggle day and night">
-      {theme === "night" ? <Sun size={17} /> : <Moon size={17} />}
+      {theme === "night" ? <Sun size={15} /> : <Moon size={15} />}
     </button>
   );
 }
@@ -97,13 +103,13 @@ export function WalletButton() {
   const { address, connect, disconnect, adena } = useHearth();
   if (address) {
     return (
-      <button className="btn btn-ghost btn-sm" onClick={disconnect} title="Disconnect">
+      <button className="btn btn-ghost btn-sm" onClick={disconnect} title="Disconnect wallet">
         <span className="dot" /> <span className="mono">{short(address)}</span>
       </button>
     );
   }
   return (
-    <button className="btn btn-dark btn-sm" onClick={connect} title={adena ? "Connect Adena" : "Install Adena from adena.app"}>
+    <button className="btn btn-ember btn-sm" onClick={connect} title={adena ? "Connect Adena" : "Install Adena from adena.app"}>
       <Wallet size={15} /> {adena ? "Connect wallet" : "Get Adena"}
     </button>
   );

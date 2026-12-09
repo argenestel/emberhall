@@ -6,8 +6,16 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Toasts, useTheme } from "./components/bits";
 import { HearthProvider } from "./lib/store";
-import { AppShell } from "./pages/AppShell";
+import { Shell } from "./components/Shell";
+import { Faucet } from "./pages/Faucet";
 import { Landing } from "./pages/Landing";
+import { Leaderboard } from "./pages/Leaderboard";
+import { Lend } from "./pages/Lend";
+import { Liquidations } from "./pages/Liquidations";
+import { Trade } from "./pages/Trade";
+import { Vault } from "./pages/Vault";
+
+const LEGACY: Record<string, string> = { app: "trade", "app/markets": "lend", "app/watchtower": "liquidations", "app/faucet": "faucet" };
 
 function useRoute(): [string, (r: string) => void] {
   const read = () => window.location.hash.replace(/^#\/?/, "");
@@ -27,10 +35,20 @@ function useRoute(): [string, (r: string) => void] {
 function App() {
   const [route, go] = useRoute();
   const [theme, toggle] = useTheme();
-  const inApp = route.startsWith("app");
+  useEffect(() => {
+    if (LEGACY[route]) go(LEGACY[route]);
+  }, [route]);
+  const [section, arg] = route.split("/");
+  let page = null;
+  if (section === "trade") page = <Trade symbol={(arg || "BTC").toUpperCase()} go={go} theme={theme} />;
+  else if (section === "lend") page = <Lend />;
+  else if (section === "vault") page = <Vault />;
+  else if (section === "leaderboard") page = <Leaderboard />;
+  else if (section === "liquidations") page = <Liquidations />;
+  else if (section === "faucet") page = <Faucet />;
   return (
     <HearthProvider>
-      {inApp ? <AppShell route={route} go={go} theme={theme} toggleTheme={toggle} /> : <Landing theme={theme} toggleTheme={toggle} go={go} />}
+      {page ? <Shell route={route} go={go} theme={theme} toggleTheme={toggle}>{page}</Shell> : <Landing theme={theme} toggleTheme={toggle} go={go} />}
       <Toasts />
     </HearthProvider>
   );

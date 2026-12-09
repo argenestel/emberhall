@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource-variable/instrument-sans": "latest",
     "@fontsource/instrument-serif": "latest",
+    "lightweight-charts": "^5.3.0",
     "lucide-react": "latest",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

@@ -20,6 +20,7 @@ addpkg r/oracle   "$ORACLE"
 addpkg r/husd     "$HUSD"
 addpkg r/hlum     "$HLUM"
 addpkg r/pool     "$POOL"
+addpkg r/perp     "$PERP"
 
 echo "== publishing initial prices"
 "$(dirname "$0")/feeder.sh" once

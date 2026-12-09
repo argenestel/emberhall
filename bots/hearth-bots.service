@@ -1,0 +1,16 @@
+[Unit]
+Description=Hearth market bots (oracle feeder, keeper, traders)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u /opt/hearth-bots/hearthbot.py
+Restart=always
+RestartSec=20
+Environment=TRADE_EVERY_MIN=45
+Environment=PUSH_MOVE=0.004
+Environment=HOME=/root
+StateDirectory=hearth-bots
+
+[Install]
+WantedBy=multi-user.target

@@ -1,289 +1,146 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Flame, HandCoins, Landmark, ShieldAlert, Undo2 } from "lucide-react";
-import { useEffect, useState, type ReactElement } from "react";
 import { CHAIN, PATHS, REPO_URL } from "../config";
-import { TokenIcon, ThemeButton } from "../components/bits";
-import { ago, pct, short, units, usd } from "../lib/format";
-import type { Activity } from "../lib/gno";
+import { TokenIcon, ThemeButton, WalletButton } from "../components/bits";
+import { Logo, NAV } from "../components/Shell";
+import { ago } from "../lib/format";
 import { useHearth } from "../lib/store";
+import { money, px, who } from "./Trade";
 
-const KIND_ICON: Record<string, ReactElement> = {
-  supply: <Landmark size={17} />,
-  withdraw: <Undo2 size={17} />,
-  borrow: <HandCoins size={17} />,
-  repay: <Check size={17} />,
-  liquidate: <ShieldAlert size={17} />,
-};
-
-const KIND_TEXT: Record<string, string> = {
-  supply: "Supplied",
-  withdraw: "Withdrew",
-  borrow: "Borrowed",
-  repay: "Repaid",
-  liquidate: "Liquidated",
-};
-
-const SAMPLE: Activity[] = [
-  { time: 0, kind: "supply", user: "", symbol: "HUSD", amount: 0 },
-  { time: 0, kind: "borrow", user: "", symbol: "GNOT", amount: 0 },
-  { time: 0, kind: "repay", user: "", symbol: "HLUM", amount: 0 },
-];
-
-export function Landing({ theme, toggleTheme, go }: { theme: "day" | "night"; toggleTheme: () => void; go: (r: string) => void }) {
-  const { markets, stats, activity } = useHearth();
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40);
-    on();
-    window.addEventListener("scroll", on);
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-
-  const dec = (sym: string) => markets.find((m) => m.symbol === sym)?.decimals ?? 6;
-  const feed = (activity.length ? activity : SAMPLE).slice(0, 3);
-  const live = activity.length > 0;
-
-  // bars for tiles: per-market share of supply / borrow
-  const supBars = markets.map((m) => (m.totalSupply * m.price) / 10 ** m.decimals);
-  const borBars = markets.map((m) => (m.totalBorrows * m.price) / 10 ** m.decimals);
+export function Landing({ theme, toggleTheme, go }: { theme: string; toggleTheme: () => void; go: (r: string) => void }) {
+  const { perpMarkets, fills, vault, markets, stats } = useHearth();
+  const volume = perpMarkets.reduce((s, m) => s + m.volume, 0);
+  const oi = perpMarkets.reduce((s, m) => s + m.longSize + m.shortSize, 0);
+  const lent = markets.reduce((s, m) => s + (m.totalSupply * m.price) / 10 ** m.decimals, 0) / 1e8;
+  const best = [...markets].sort((a, b) => b.supplyRateBps - a.supplyRateBps)[0];
 
   return (
-    <>
-      <nav className={`nav ${scrolled ? "scrolled" : ""}`}>
-        <a href="#/" className="brand"><Flame size={22} color="var(--amber)" /> Hearth</a>
-        <div className="nav-links">
-          <a href="#how">How it works</a>
-          <a href="#markets">Markets</a>
-          <a href="#gno">Built in Gno</a>
-          <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
+    <div className="landing">
+      <header className="l-top">
+        <a className="brand" href="#/"><Logo size={28} /><span className="serif" style={{ fontSize: 25 }}>Hearth</span></a>
+        <nav className="nav" aria-label="Main">{NAV.slice(0, 4).map((n) => <a key={n.route} href={`#/${n.route}`}>{n.label}</a>)}</nav>
+        <div className="top-right">
+          <ThemeButton theme={theme} toggle={toggleTheme} className="icon-btn" />
+          <WalletButton />
         </div>
-        <div className="nav-right">
-          <ThemeButton theme={theme} toggle={toggleTheme} />
-          <button className="btn btn-light" onClick={() => go("app")}>
-            Open app <ArrowRight size={16} />
-          </button>
-        </div>
-      </nav>
-
-      <header className="hero">
-        <img className="hero-img" src={theme === "night" ? "/art/hero-night.webp" : "/art/hero-day.webp"} alt="A lantern-lit terrace with a hearth and brass scales above a misty sea" />
-        <div className="hero-inner">
-          <h1>
-            Lend and borrow on gno.land.
-            <br />
-            <em>Keep the hearth warm.</em>
-          </h1>
-          <p className="lede">
-            Supply GNOT or tokens and earn interest. Borrow against them in one transaction. Every rate, price and position
-            lives in a Gno realm you can read.
-          </p>
-          <div className="hero-ctas">
-            <button className="btn btn-light" onClick={() => go("app")}>
-              <Flame size={16} /> Start lending <ArrowRight size={16} />
-            </button>
-            <a className="btn btn-glass" href="#how">How it works</a>
-          </div>
-        </div>
-
-        <div className="hero-feed" aria-label="Recent protocol activity">
-          {feed.map((a, i) => (
-            <div className="feed-card" key={i} style={{ animationDelay: `${0.2 + i * 0.15}s` }}>
-              <div className="ico">{KIND_ICON[a.kind] ?? <Flame size={17} />}</div>
-              <div>
-                <b>
-                  {KIND_TEXT[a.kind] ?? a.kind} {live ? units(a.amount, dec(a.symbol), 2) : ""} {a.symbol}
-                </b>
-                <span>{live ? `by ${short(a.user)}` : a.kind === "supply" ? "Earning from the first second" : a.kind === "borrow" ? "Against collateral, no forms" : "Debt cleared, collateral freed"}</span>
-              </div>
-              <time>{live ? ago(a.time) : "live"}</time>
-            </div>
-          ))}
-        </div>
-
-        <a href="#stats" className="hero-pill">
-          <span className="dot" /> Live on {CHAIN.chainId} · {markets.length || 3} markets <ArrowDown size={14} />
-        </a>
       </header>
 
-      <section className="section" id="stats">
-        <div className="tiles">
-          <div className="tile">
-            <div className="label"><span>Total supplied</span><span className="faint">USD</span></div>
-            <div className="value">{stats ? usd(stats.supplied) : "—"}</div>
-            <Bars values={supBars} />
-          </div>
-          <div className="tile">
-            <div className="label"><span>Total borrowed</span><span className="faint">USD</span></div>
-            <div className="value">{stats ? usd(stats.borrowed) : "—"}</div>
-            <Bars values={borBars} />
-          </div>
-          <div className="tile">
-            <div className="label"><span>Accounts</span><span className="faint">unique</span></div>
-            <div className="value">{stats?.users ?? "—"}</div>
-            <Bars values={markets.map((m) => m.utilBps + 300)} />
-          </div>
-          <div className="tile">
-            <div className="label"><span>Transactions</span><span className="faint">on-chain</span></div>
-            <div className="value">{stats?.txs ?? "—"}</div>
-            <Bars values={activity.slice(0, 16).map((a) => Math.log10(a.amount + 10))} />
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="how">
-        <div className="section-head">
-          <div className="eyebrow">How it works</div>
-          <h2>From first deposit to first loan<br />in three steps.</h2>
-          <p>Hearth is an over-collateralized money market. Rates follow how much of the pool is in use, and every account is watched by its health factor.</p>
-        </div>
-        <div className="journey">
-          <article className="jcard">
-            <img src="/art/card-supply.webp" alt="" />
-            <span className="step"><i>1</i>Supply</span>
-            <div className="copy">
-              <h3>Put idle tokens to work</h3>
-              <p>Deposit GNOT, HUSD or HLUM. You receive pool shares that grow as borrowers pay interest, and you can withdraw any time liquidity allows.</p>
-            </div>
-          </article>
-          <article className="jcard">
-            <img src="/art/card-borrow.webp" alt="" />
-            <span className="step"><i>2</i>Borrow</span>
-            <div className="copy">
-              <h3>Borrow against it</h3>
-              <p>Use your supply as collateral and borrow any listed asset up to its collateral factor.</p>
-            </div>
-          </article>
-          <article className="jcard">
-            <img src="/art/card-health.webp" alt="" />
-            <span className="step"><i>3</i>Watch</span>
-            <div className="copy">
-              <h3>Keep your light on</h3>
-              <p>If your health factor falls below 1.00, anyone can repay part of your debt and claim collateral at a bonus.</p>
-            </div>
-          </article>
-        </div>
-        <div className="claims">
-          <p><b>Rates that follow the pool —</b> a kinked model keeps rates low while there is spare liquidity and raises them sharply as the pool nears full use.</p>
-          <p><b>Liquidations anyone can run —</b> the Watchtower lists every account sorted by health, and liquidating takes one call.</p>
-          <p><b>Readable in gnoweb —</b> the realm renders its own dashboard. Open it on gno.land, no frontend needed.</p>
-        </div>
-      </section>
-
-      <section className="section" id="markets">
-        <div className="section-head">
-          <div className="eyebrow">Markets</div>
-          <h2>Live rates, straight from the realm.</h2>
-          <p>Prices come from the Hearth oracle. Rates are recalculated every second from utilization.</p>
-        </div>
-        <div className="table-card">
-          <table className="t">
-            <thead>
-              <tr>
-                <th>Asset</th>
-                <th className="r">Price</th>
-                <th className="r hide-sm">Supplied</th>
-                <th className="r hide-sm">Borrowed</th>
-                <th className="r">Utilization</th>
-                <th className="r">Supply APY</th>
-                <th className="r">Borrow APY</th>
-              </tr>
-            </thead>
-            <tbody>
-              {markets.map((m) => (
-                <tr key={m.key} className="clickable" onClick={() => go("app/markets")}>
-                  <td>
-                    <div className="asset">
-                      <TokenIcon symbol={m.symbol} />
-                      <div><b>{m.symbol}</b><small>{m.name}</small></div>
-                    </div>
-                  </td>
-                  <td className="r">{usd(m.price, 4)}</td>
-                  <td className="r hide-sm">{units(m.totalSupply, m.decimals, 2)}</td>
-                  <td className="r hide-sm">{units(m.totalBorrows, m.decimals, 2)}</td>
-                  <td className="r"><span className="util"><i style={{ width: pct(m.utilBps) }} /></span>{pct(m.utilBps, 1)}</td>
-                  <td className="r safe">{pct(m.supplyRateBps)}</td>
-                  <td className="r">{pct(m.borrowRateBps)}</td>
-                </tr>
-              ))}
-              {markets.length === 0 && (
-                <tr><td colSpan={7} className="empty">Reading the realm…</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="section" id="gno">
-        <div className="code-wrap">
+      <section className="hero">
+        <img src={theme === "day" ? "art/hero-day.webp" : "art/hero-night.webp"} alt="" />
+        <div className="hero-inner">
           <div>
-            <div className="eyebrow">Built in Gno</div>
-            <h2 className="serif" style={{ fontSize: 40, lineHeight: 1.1, margin: "0 0 10px", fontWeight: 400 }}>Other realms can build on it.</h2>
-            <p className="muted">
-              The pool is a plain Gno realm. Any realm can supply, borrow or repay GRC20 tokens through it, and the math
-              lives in a stateless package anyone can import.
+            <h1>Perps and lending, kept on gno.land.</h1>
+            <p className="lede">
+              Go long or short on BTC, ETH, SOL, GNOT and HLUM with up to 25x, or lend for interest. Every price, position and liquidation is state in a Gno realm you can read for yourself.
             </p>
-            <ul className="list-check">
-              <li><Check size={18} color="var(--safe)" /><span><b>lendmath</b> — 128-bit MulDiv, kinked rate models, health factor and liquidation math.</span></li>
-              <li><Check size={18} color="var(--safe)" /><span><b>pool</b> — native GNOT and any GRC20 registered in grc20reg.</span></li>
-              <li><Check size={18} color="var(--safe)" /><span><b>oracle</b> — permissioned price feed with history, readable by any realm.</span></li>
-            </ul>
+            <div className="ctas">
+              <button className="btn btn-ember btn-lg" onClick={() => go("trade/BTC")}>Open the terminal</button>
+              <button className="btn btn-ghost btn-lg" onClick={() => go("lend")}>Lend and borrow</button>
+            </div>
           </div>
-          <pre className="code">
-            <span className="c">{"// your realm, borrowing on behalf of itself\n"}</span>
-            <span className="k">import</span> <span className="s">"gno.land/r/…/hearth/pool"</span>{"\n\n"}
-            <span className="k">func</span> <span className="f">OpenVault</span>(cur <span className="k">realm</span>, amt <span className="k">int64</span>) {"{\n"}
-            {"  "}husd.<span className="f">Approve</span>(<span className="k">cross</span>(cur), pool.<span className="f">PoolAddress</span>(), amt){"\n"}
-            {"  "}pool.<span className="f">Supply</span>(<span className="k">cross</span>(cur), husdKey, amt){"\n"}
-            {"  "}pool.<span className="f">Borrow</span>(<span className="k">cross</span>(cur), <span className="s">"ugnot"</span>, amt/<span className="s">4</span>){"\n"}
-            {"}\n\n"}
-            <span className="c">{"// or just read it\n"}</span>
-            hf := lendmath.<span className="f">HealthFactor</span>(collateralLT, debt)
+          <div className="livecard" aria-label="Latest fills">
+            <div className="lc-head"><span><span className="dot live" style={{ marginRight: 7 }} />Latest fills on {CHAIN.chainId}</span><span>{fills[0] ? ago(fills[0].time) : ""}</span></div>
+            {fills.slice(0, 6).map((f, i) => {
+              const buy = (f.kind === "open") === f.long;
+              return (
+                <div className="lc-row num" key={i}>
+                  <span style={{ display: "flex", gap: 8, alignItems: "center" }}><TokenIcon symbol={f.market} size={20} /><b>{f.market}</b></span>
+                  <span style={{ color: "rgba(235,229,216,.7)" }}>
+                    {f.kind === "open" ? "opened" : f.kind === "liquidate" ? "liquidated" : f.kind === "tp" ? "took profit" : f.kind === "sl" ? "stopped out" : "closed"} {f.long ? "long" : "short"} · {who(f.trader)}
+                  </span>
+                  <span className={buy ? "long" : "short"}>${money(f.size, 0)}</span>
+                </div>
+              );
+            })}
+            {fills.length === 0 && <div className="lc-row"><span /><span>Reading the chain…</span><span /></div>}
+            <div className="lc-foot">Prices: {perpMarkets.slice(0, 3).map((m) => `${m.symbol} $${px(m.price, m.symbol)}`).join("   ")}</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="l-section" style={{ paddingTop: 24 }}>
+        <div className="l-numbers num">
+          <div><b>${money(volume, 0)}</b><span>Perp volume</span></div>
+          <div><b>${money(oi, 0)}</b><span>Open interest</span></div>
+          <div><b>${money(vault?.nav ?? 0, 0)}</b><span>Vault net asset value</span></div>
+          <div><b>${lent.toLocaleString("en-US", { maximumFractionDigits: 0 })}</b><span>Supplied to lending, {stats?.users ?? 0} accounts</span></div>
+        </div>
+      </section>
+
+      <section className="l-section">
+        <h2>Two markets, one ledger</h2>
+        <p className="sub">Both products settle in HUSD and GNOT on the same chain, price off the same oracle, and can be liquidated by anyone.</p>
+        <div className="l-two">
+          <article className="l-prod">
+            <img src="art/card-borrow.webp" alt="" />
+            <div className="in">
+              <h3>Perpetual futures</h3>
+              <p>Isolated-margin longs and shorts against a shared vault. Take-profit and stop-loss orders are filled by keepers; funding follows the long and short imbalance.</p>
+              <ul className="num">
+                {perpMarkets.map((m) => (
+                  <li key={m.symbol}><span>{m.symbol}-PERP, up to {m.maxLeverage}x</span><b>${px(m.price, m.symbol)}</b></li>
+                ))}
+              </ul>
+              <button className="btn btn-ember" onClick={() => go("trade/BTC")}>Trade perps</button>
+            </div>
+          </article>
+          <article className="l-prod">
+            <img src="art/card-supply.webp" alt="" />
+            <div className="in">
+              <h3>Lending</h3>
+              <p>Supply GNOT, HUSD or HLUM and earn a rate that rises with use, or borrow against your supply while your health factor stays above 1.00.</p>
+              <ul className="num">
+                {markets.map((m) => (
+                  <li key={m.key}><span>{m.symbol} supply / borrow</span><b>{(m.supplyRateBps / 100).toFixed(2)}% / {(m.borrowRateBps / 100).toFixed(2)}%</b></li>
+                ))}
+              </ul>
+              <button className="btn btn-ghost" onClick={() => go("lend")}>{best ? `Earn on ${best.symbol}` : "Lend"}</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="l-section">
+        <h2>Start in three steps</h2>
+        <p className="sub">Everything is on the {CHAIN.chainId} testnet, so it costs nothing but a captcha.</p>
+        <div className="steps">
+          <div><h4>Get gas and test dollars</h4><p>Install Adena, take GNOT from the gno.land Faucet Hub, then mint 1,000 HUSD from the Hearth faucet.</p></div>
+          <div><h4>Pick a market and a side</h4><p>Choose leverage and margin. The ticket shows your entry, fee and liquidation price before you sign.</p></div>
+          <div><h4>Manage or let keepers act</h4><p>Close, add margin or set triggers. If price crosses your stop or your liquidation price, a keeper settles it.</p></div>
+        </div>
+      </section>
+
+      <section className="l-section">
+        <div className="split">
+          <div>
+            <h2>Written in Gno</h2>
+            <p className="sub">Hearth is five realms and a math package. The perp engine, the money market and the oracle are each a few hundred lines you can read on gnoweb, call with gnokey or import from your own realm.</p>
+            <a className="btn btn-ghost" href={REPO_URL} target="_blank" rel="noreferrer">Read the source</a>
+          </div>
+          <pre className="codeblock">
+<span className="c">// {PATHS.perp.replace("gno.land/", "")}</span>{"\n"}
+<span className="k">func</span> OpenPosition(cur realm, symbol string, long bool,{"\n"}
+{"    "}margin, size, takeProfit, stopLoss int64) int64 {"{"}{"\n"}
+{"    "}m := mustMarket(symbol){"\n"}
+{"    "}fee := lm.MulDivUp(size, m.FeeBps, BPS){"\n"}
+{"    "}<span className="k">if</span> size {">"} (margin-fee)*m.MaxLeverage {"{"}{"\n"}
+{"        "}panic("leverage above max"){"\n"}
+{"    }"}{"\n"}
+{"    "}m.settleFunding(){"\n"}
+{"    "}entry := execPrice(m, markPrice(m), long){"\n"}
+{"    "}pull(cur, caller, margin){"\n"}
+{"    "}<span className="c">// …record the position, open interest and fee</span>{"\n"}
+{"}"}
           </pre>
         </div>
       </section>
 
-      <section className="final">
-        <img src="/art/final-dawn.webp" alt="Dawn over the cliff terrace as the lanterns go out" />
-        <div>
-          <h2>
-            Light the hearth.
-            <br />
-            <em>Lend on gno.land today.</em>
-          </h2>
-          <div className="hero-ctas" style={{ justifyContent: "center" }}>
-            <button className="btn btn-light" onClick={() => go("app")}>Open app <ArrowRight size={16} /></button>
-            <a className="btn btn-glass" href={`${CHAIN.gnoweb}/r/${PATHS.pool.split("/r/")[1]}`} target="_blank" rel="noreferrer">
-              View in gnoweb <ArrowUpRight size={16} />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <footer className="footer">
-        <div>
-          <span className="serif" style={{ fontSize: 22, color: "var(--ink)" }}>Hearth</span>
-          <div>Testnet software, built for the Gnome Tavern hackathon. Not affiliated with gno.land.</div>
-        </div>
-        <div className="links">
+      <footer className="l-foot">
+        <span>Hearth on gno.land {CHAIN.chainId}. Test tokens only; nothing here has value.</span>
+        <span style={{ display: "flex", gap: 18 }}>
           <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
-          <a href={`${CHAIN.gnoweb}/r/${PATHS.pool.split("/r/")[1]}`} target="_blank" rel="noreferrer">Pool realm</a>
-          <a href={`${CHAIN.gnoweb}/r/${PATHS.oracle.split("/r/")[1]}`} target="_blank" rel="noreferrer">Oracle</a>
-          <a href="#/app/faucet">Faucet</a>
-        </div>
+          <a href={`${CHAIN.gnoweb}/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/perp`} target="_blank" rel="noreferrer">Perp realm</a>
+          <a href={`${CHAIN.gnoweb}/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/pool`} target="_blank" rel="noreferrer">Lending realm</a>
+        </span>
       </footer>
-    </>
-  );
-}
-
-function Bars({ values }: { values: number[] }) {
-  const vals = values.length ? values : [1, 1, 1];
-  const max = Math.max(...vals, 1e-9);
-  const padded = [...vals];
-  while (padded.length < 16) padded.unshift(max * 0.08);
-  return (
-    <div className="bars">
-      {padded.slice(-16).map((v, i) => (
-        <i key={i} style={{ height: `${Math.max(6, (v / max) * 100)}%`, opacity: 0.35 + (i / 16) * 0.6 }} />
-      ))}
     </div>
   );
 }

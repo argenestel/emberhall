@@ -1,61 +1,12 @@
-import { ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PATHS, tokenRealm } from "../config";
-import { HealthChip, TokenIcon } from "../components/bits";
 import { call, type Call } from "../lib/adena";
 import { hfTone, short, toBase, units, usd } from "../lib/format";
 import { pool, type AccountView, type RiskRow } from "../lib/gno";
 import { useHearth } from "../lib/store";
+import { HealthChip, TokenIcon } from "./bits";
 
-export function Watchtower() {
-  const { atRisk, address } = useHearth();
-  const [target, setTarget] = useState<RiskRow | null>(null);
-  const liquidatable = atRisk.filter((r) => r.healthFactor < 10_000);
-
-  return (
-    <>
-      <div className="card hello" style={{ minHeight: 170, marginBottom: 14 }}>
-        <img src="/art/card-health.webp" alt="" />
-        <div>
-          <h2>The Watchtower</h2>
-          <div style={{ opacity: 0.85, maxWidth: 560 }}>
-            Every borrower, sorted by health. When one drops below 1.00, anyone can repay up to half of a debt and
-            receive that much collateral plus the market's liquidation bonus.
-          </div>
-        </div>
-        <div className="kpis">
-          <div><small>Borrowers</small><b>{atRisk.length}</b></div>
-          <div><small>Liquidatable now</small><b>{liquidatable.length}</b></div>
-        </div>
-      </div>
-
-      <div className="table-card">
-        <table className="t">
-          <thead><tr><th>Account</th><th className="r">Collateral</th><th className="r">Debt</th><th className="r">Health</th><th /></tr></thead>
-          <tbody>
-            {atRisk.map((r) => (
-              <tr key={r.address}>
-                <td className="mono">{short(r.address)}{r.address === address && <span className="chip" style={{ marginLeft: 8 }}>you</span>}</td>
-                <td className="r">{usd(r.collateral)}</td>
-                <td className="r">{usd(r.debt)}</td>
-                <td className="r"><HealthChip value={r.healthFactor} /></td>
-                <td className="r">
-                  <button className="btn btn-sm btn-amber" disabled={r.healthFactor >= 10_000 || r.address === address} onClick={() => setTarget(r)}>
-                    <ShieldAlert size={14} /> Liquidate
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {atRisk.length === 0 && <tr><td colSpan={5} className="empty">No open loans yet.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-      {target && <LiquidateModal row={target} onClose={() => setTarget(null)} />}
-    </>
-  );
-}
-
-function LiquidateModal({ row, onClose }: { row: RiskRow; onClose: () => void }) {
+export function LiquidateModal({ row, onClose }: { row: RiskRow; onClose: () => void }) {
   const { markets, address, poolAddress, wallet, toast, refresh, connect } = useHearth();
   const [acct, setAcct] = useState<AccountView | null>(null);
   const [debtKey, setDebtKey] = useState("");
@@ -143,7 +94,7 @@ function LiquidateModal({ row, onClose }: { row: RiskRow; onClose: () => void })
                   </div>
                 </>
               )}
-              <button className="btn btn-amber btn-block" disabled={busy || !dm || !cm || repay <= 0 || hfTone(row.healthFactor) !== "danger"} onClick={submit}>
+              <button className="btn btn-ember btn-block btn-lg" disabled={busy || !dm || !cm || repay <= 0 || hfTone(row.healthFactor) !== "danger"} onClick={submit}>
                 {!address ? "Connect wallet" : busy ? "Confirm in Adena…" : "Liquidate"}
               </button>
               <button className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={onClose}>Cancel</button>

@@ -1,20 +1,26 @@
-# Hearth: lend and borrow on gno.land
+# Hearth: perps and lending on gno.land
 
 ![Hearth](web/public/art/hero-night.webp)
 
-Hearth is an over-collateralized money market written in Gno. Supply GNOT or GRC20 tokens to earn interest, borrow other assets against them, and liquidate accounts whose health factor falls below 1.00. Every rate, price and position lives in a Gno realm, and the realm renders its own dashboard in gnoweb.
+Hearth is a perpetual futures exchange and an over-collateralized money market, both written in Gno.
+
+- **Perps:** go long or short on BTC, ETH, SOL, GNOT and HLUM with up to 25x, using isolated HUSD margin, against a shared liquidity vault. Take-profit and stop-loss orders, skew-based funding, and liquidations that anyone can run.
+- **Lending:** supply GNOT or GRC20 tokens to earn interest, borrow against them, and liquidate accounts whose health factor falls below 1.00.
+
+Every rate, price and position lives in a Gno realm, and each realm renders its own dashboard in gnoweb. A bot server keeps the testnet market alive: it publishes real prices to the oracle, runs a keeper, and trades with four bots.
 
 Built for the Gnome Tavern hackathon. Testnet software; not affiliated with gno.land.
 
 | | |
 |---|---|
 | Network | gno.land testnet `onyx-1` (`https://rpc.onyx.testnets.gno.land:443`) |
-| Pool realm | [`gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/pool`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/pool) |
+| Perp realm | [`gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/perp`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/perp) |
+| Lending realm | [`gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/pool`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/pool) |
 | Oracle realm | [`…/hearth/oracle`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/oracle) |
 | Test tokens | [`…/hearth/husd`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/husd), [`…/hearth/hlum`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/hlum) |
 | Math package | [`gno.land/p/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/lendmath`](https://onyx.testnets.gno.land/p/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/lendmath) |
 
-**Status (2026-12-09):** all five packages are deployed and live on `onyx-1`. `scripts/e2e.sh` has run against the testnet, covering:
+**Status (2026-12-09):** all six packages are deployed and live on `onyx-1`, the perp vault holds 150,000 HUSD, and the bots in `bots/` are trading. Earlier, `scripts/e2e.sh` ran the lending flow against the testnet, covering:
 
 - faucets
 - native and GRC20 supply
@@ -88,6 +94,43 @@ Known limitations (it's a hackathon build):
 - Bad debt is not socialized.
 - Every supplied asset counts as collateral; there's no per-asset toggle.
 - Read endpoints iterate all accounts, which is fine at testnet scale.
+
+## Perpetual futures
+
+`r/perp` lists five markets priced by the Hearth oracle:
+
+| Market | Max leverage | Maintenance margin | Fee per side | Spread | Max funding per day |
+|---|---:|---:|---:|---:|---:|
+| BTC-PERP | 25x | 1.00% | 0.06% | 0.02% | 0.60% |
+| ETH-PERP | 25x | 1.00% | 0.06% | 0.02% | 0.60% |
+| SOL-PERP | 20x | 1.25% | 0.08% | 0.03% | 0.80% |
+| GNOT-PERP | 10x | 2.50% | 0.10% | 0.05% | 1.00% |
+| HLUM-PERP | 10x | 2.50% | 0.10% | 0.08% | 1.00% |
+
+- **Positions** use isolated HUSD margin. They open and close at the oracle price, with the spread charged against the trader. You can close part of a position, add margin, or set take-profit and stop-loss prices.
+- **The vault** is the counterparty to every trade. LPs deposit HUSD for shares. NAV is cash minus traders' unrealized PnL. The vault earns fees, funding imbalance and liquidated margin, and pays winning traders. New positions are refused when a market's long/short imbalance would exceed NAV. 10% of the larger side's open interest stays locked against withdrawal.
+- **Funding** follows the open-interest skew. With longs at 100% of open interest, longs pay the market's maximum daily rate, and the rate scales down linearly with the skew.
+- **Liquidation** happens when equity (margin + PnL − funding) falls to the maintenance margin or below. Anyone can call `Liquidate(id)` and earn 0.5% of size; the vault keeps the rest of the margin.
+- **Triggers:** anyone can call `ExecuteTrigger(id)` once a take-profit or stop-loss price is crossed, and earns 0.50 HUSD from the position.
+- **Staleness:** trading refuses oracle prices older than 20 minutes.
+
+```sh
+# open a 5x long on BTC with 100 HUSD margin, take-profit at $50,000
+gnokey maketx call -pkgpath gno.land/r/$NS/hearth/husd -func Approve -args $PERP_ADDR -args 100000000 ...
+gnokey maketx call -pkgpath gno.land/r/$NS/hearth/perp -func OpenPosition \
+  -args BTC -args true -args 100000000 -args 497000000 -args 5000000000000 -args 0 ...
+gnokey query vm/qeval -data 'gno.land/r/'$NS'/hearth/perp.PositionsJSON("<your address>")'
+```
+
+## Market bots
+
+`bots/hearthbot.py` (Python standard library plus the `gnokey` binary) runs as a systemd service on a small server. It has three parts:
+
+- **Feeder:** reads BTC, ETH and SOL from Coinbase and GNOT from CoinGecko every 20 seconds, and simulates HLUM as a mean-reverting walk with rare jumps. It publishes to the oracle when a price moves 0.4%, with a 14-minute heartbeat.
+- **Keeper:** every 25 seconds it scans open positions, liquidates the unhealthy ones and fills triggered TP/SL orders.
+- **Traders:** four bots with different temperaments: momentum (ember), contrarian (ash), high leverage (cinder) and slow swing (flint). They open, scale out of, add margin to and close positions, and occasionally supply to the lending pool. They are labelled as bots everywhere in the UI.
+
+Every transaction is simulated first and sent with the simulated gas plus a margin. Opening a position locks a storage deposit of about 0.6 GNOT, most of which comes back on close; a bot that runs low on GNOT closes positions before it opens new ones. The bot keys live only on the server, and the deployer key is never copied there. `scripts/fund-bots.sh` registers the feeder with the oracle, sends the bots gas money, mints test HUSD and seeds the vault.
 
 ## Use it
 
