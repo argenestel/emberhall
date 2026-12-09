@@ -230,8 +230,8 @@ class Feeder(threading.Thread):
         self.hlum = st.get("hlum", 4.0)
         self.gnot = st.get("gnot")
         self.gnot_at = 0
-        self.last_push = 0
-        self.pushed = {}
+        self.last_push = st.get("last_push", 0)
+        self.pushed = st.get("pushed", {})
 
     def sample(self):
         for sym in ("BTC", "ETH", "SOL"):
@@ -254,7 +254,7 @@ class Feeder(threading.Thread):
             x += random.choice((-1, 1)) * random.uniform(0.03, 0.07)
         self.hlum = round(4.0 * math.exp(max(-0.6, min(0.6, x))), 4)
         PRICES.set("HLUM", self.hlum)
-        save_state("feeder.json", {"hlum": self.hlum, "gnot": self.gnot})
+        save_state("feeder.json", {"hlum": self.hlum, "gnot": self.gnot, "last_push": self.last_push, "pushed": self.pushed})
 
     def due(self):
         age = time.time() - self.last_push
