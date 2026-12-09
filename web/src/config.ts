@@ -41,6 +41,7 @@ export const BOTS: Record<string, string> = {
   g1nqvgn2ap39he2x63kwy9pak5mrud2r876rsmnh: "flint (bot)",
   g1zek8xqwqwnr47yg9rpe9au63tjq53u3xgqzvxg: "keeper (bot)",
   g1y0keznmxmg65gq2u9p3tj9xsufcspkar6h3hr9: "feeder (bot)",
+  g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf: "team",
 };
 
 export const NATIVE_KEY = "ugnot";

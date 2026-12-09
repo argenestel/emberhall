@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { BOTS, HUSD_KEY, PATHS, PERP_META } from "../config";
 import { TokenIcon } from "../components/bits";
 import { PriceChart } from "../components/PriceChart";
-import { Roll, sparks, sparksFrom, stoke } from "../components/motion";
+import { Roll } from "../components/motion";
 import { call } from "../lib/adena";
 import { ago, clock, short, toBase } from "../lib/format";
 import { execPrice, liqPriceFor, USD, type Fill, type PerpMarket, type PerpPosition } from "../lib/perp";
@@ -73,8 +73,6 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
     if (m.price !== prev.current) {
       const up = m.price > prev.current;
       setDir(up ? "up" : "down");
-      stoke(up ? "up" : "down");
-      if (up) sparksFrom(priceRef.current, { n: 10, power: 0.6, tone: "ember" });
       prev.current = m.price;
       const t = setTimeout(() => setDir(""), 1800);
       return () => clearTimeout(t);
@@ -101,7 +99,7 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
                 <button key={x.symbol} className={x.symbol === m.symbol ? "on" : ""} role="option" aria-selected={x.symbol === m.symbol}
                   onClick={() => { setOpen(false); go(`trade/${x.symbol}`); }}>
                   <TokenIcon symbol={x.symbol} size={24} />
-                  <span><span className="fell">{x.symbol}-PERP</span> <small className="faint">{x.maxLeverage}x</small></span>
+                  <span><b>{x.symbol}-PERP</b> <small className="faint">{x.maxLeverage}x</small></span>
                   <span className="num">${px(x.price, x.symbol)}</span>
                   <span className={`num ${f > 0 ? "short" : f < 0 ? "long" : "faint"}`} style={{ fontSize: 11.5, minWidth: 58, textAlign: "right" }}>
                     {(f / 100).toFixed(3)}%
@@ -114,7 +112,7 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
         )}
       </div>
       <div ref={priceRef} className={`bigprice num ${dir}`} aria-live="polite"><Roll text={"$" + px(m.price, m.symbol)} /></div>
-      <div className="stat"><span>Oracle update</span><b className="num">{ago(m.priceAt)}</b></div>
+      <div className="stat ora"><span>Oracle update</span><b className="num">{ago(m.priceAt)}</b></div>
       <div className="stat">
         <span>Open interest, long / short</span>
         <b className="num">${money(m.longSize, 0)} / ${money(m.shortSize, 0)}</b>
@@ -126,8 +124,8 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
           {(m.fundingBpsDay / 100).toFixed(3)}% {m.fundingBpsDay > 0 ? "longs pay" : m.fundingBpsDay < 0 ? "shorts pay" : ""}
         </b>
       </div>
-      <div className="stat"><span>Volume</span><b className="num">${money(m.volume, 0)}</b></div>
-      <div className="stat"><span>Fills</span><b className="num">{m.trades}</b></div>
+      <div className="stat vol"><span>Volume</span><b className="num">${money(m.volume, 0)}</b></div>
+      <div className="stat opt"><span>Fills</span><b className="num">{m.trades}</b></div>
       <div className="mtabs" role="tablist" aria-label="Markets">
         {markets.map((x) => (
           <button key={x.symbol} role="tab" aria-selected={x.symbol === m.symbol} className={x.symbol === m.symbol ? "on" : ""} onClick={() => go(`trade/${x.symbol}`)}>
@@ -135,7 +133,7 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
           </button>
         ))}
       </div>
-      <div className="stat"><span>Fee / spread</span><b className="num">{(m.feeBps / 100).toFixed(2)}% / {(m.spreadBps / 100).toFixed(2)}%</b></div>
+      <div className="stat opt"><span>Fee / spread</span><b className="num">{(m.feeBps / 100).toFixed(2)}% / {(m.spreadBps / 100).toFixed(2)}%</b></div>
     </div>
   );
 }
@@ -155,15 +153,6 @@ function Tape({ fills, symbol, me }: { fills: Fill[]; symbol: string; me: string
     keys.forEach((k) => seen.current!.add(k));
     if (!novel.length) return;
     setFresh(new Set(novel.map((f) => `${f.time}${f.trader}${f.size}${f.kind}`)));
-    // every new fill throws sparks from the tape; a liquidation throws a shower over the chart
-    novel.slice(0, 4).forEach((f, i) => setTimeout(() => {
-      const buy = (f.kind === "open") === f.long;
-      if (f.kind === "liquidate") {
-        sparks({ x: innerWidth * 0.4, y: innerHeight * 0.45, n: 90, spread: 420, power: 1.6, tone: "ember", label: `${who(f.trader)} liquidated · ${f.market} $${money(f.size, 0)}` });
-      } else {
-        sparksFrom(listRef.current?.querySelector(".tape-row:not(.head)") ?? null, { n: 16, power: 0.9, tone: buy ? "long" : "short" });
-      }
-    }, i * 350));
   }, [fills]);
   return (
     <div className="panel tape">
@@ -242,7 +231,6 @@ function Ticket({ m }: { m: PerpMarket }) {
         { pkgPath: PATHS.husd, func: "Approve", args: [perpAddress, String(margin)] },
         { pkgPath: PATHS.perp, func: "OpenPosition", args: [m.symbol, String(long), String(margin), String(size), String(tp), String(sl)] },
       ], 50_000_000);
-      sparksFrom(goRef.current, { n: 40, power: 1.3, tone: long ? "long" : "short", label: `${long ? "long" : "short"} ${m.symbol} $${money(size, 0)}` });
       toast({ tone: "ok", title: `${long ? "Long" : "Short"} ${m.symbol} opened`, body: `$${money(size)} at about $${px(entry, m.symbol)}` });
       setMarginIn("");
       await refresh();
@@ -329,7 +317,7 @@ function Bottom({ mine, all, fills, me }: { mine: PerpPosition[]; all: PerpPosit
   const [manage, setManage] = useState<PerpPosition | null>(null);
   const trig = mine.filter((p) => p.takeProfit || p.stopLoss);
   const hist = me ? fills.filter((f) => f.trader === me) : [];
-  const sortedAll = useMemo(() => [...all].sort((a, b) => b.size - a.size), [all]);
+  const sortedAll = useMemo(() => [...all].sort((a, b) => b.openedAt - a.openedAt || b.id - a.id), [all]);
   return (
     <div className="panel bottom">
       <div className="panel-head">
@@ -355,7 +343,6 @@ function Empty({ me, text }: { me: string | null; text: string }) {
   const { connect } = useHearth();
   return (
     <div className="empty">
-      <div className="vignette" style={{ backgroundImage: "url(art/card-health.webp)" }} />
       <b>{me ? "Nothing here yet" : "Connect a wallet"}</b>
       <p>{me ? text : "Emberhall works with the Adena wallet. Your positions belong to your address and only you can close them."}</p>
       {!me && <button className="btn btn-ember btn-sm" onClick={connect}>Connect wallet</button>}

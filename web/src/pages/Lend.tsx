@@ -87,7 +87,6 @@ export function Lend() {
           <div className="panel-head"><h3>Your account</h3></div>
           {!address ? (
             <div className="empty">
-              <div className="vignette" style={{ backgroundImage: "url(art/card-supply.webp)" }} />
               <b>Connect a wallet</b>
               <p>See what you have supplied, what you owe and how far you are from liquidation.</p>
               <button className="btn btn-ember btn-sm" onClick={connect}>Connect wallet</button>

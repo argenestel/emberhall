@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CHAIN, PERP_META, REPO_URL } from "../config";
 import { TokenIcon, ThemeButton, WalletButton } from "../components/bits";
-import { Roll, sparks, useAmbientSparks } from "../components/motion";
+import { Roll } from "../components/motion";
 import { Logo, NAV } from "../components/Shell";
 import { ago } from "../lib/format";
 import { chartData, liqPriceFor, type Fill, type PerpMarket } from "../lib/perp";
@@ -10,61 +10,56 @@ import { money, px, who } from "./Trade";
 
 const NS = "g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf";
 
-function fillLabel(f: Fill) {
-  const verb = f.kind === "open" ? (f.long ? "longs" : "shorts") : f.kind === "liquidate" ? "is liquidated on" : f.kind === "tp" ? "takes profit on" : f.kind === "sl" ? "is stopped out of" : "closes";
-  return `${who(f.trader).replace(" (bot)", "")} ${verb} ${f.market} · $${money(f.size, 0)}`;
+function verb(f: Fill) {
+  if (f.kind === "open") return f.long ? "Long" : "Short";
+  if (f.kind === "liquidate") return "Liquidated";
+  if (f.kind === "tp") return "Take-profit";
+  if (f.kind === "sl") return "Stop-loss";
+  return "Close";
 }
 
-/** Adds .in to elements with .reveal as they scroll into view. */
-function useReveal() {
-  useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.15 });
-    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  });
+/** The newest fills from the chain; rows that arrive while you watch slide in at the top. */
+function LiveFills({ fills }: { fills: Fill[] }) {
+  const key = (f: Fill) => `${f.time}${f.trader}${f.size}${f.kind}`;
+  const seen = useRef<Set<string> | null>(null);
+  const fresh = useMemo(() => {
+    const now = new Set<string>();
+    if (seen.current) fills.forEach((f) => !seen.current!.has(key(f)) && now.add(key(f)));
+    seen.current = new Set(fills.map(key));
+    return now;
+  }, [fills]);
+  const rows = fills.slice(0, 8);
+  return (
+    <div className="livefills panel" aria-live="polite">
+      <div className="panel-head"><h3>Latest fills</h3><span className="spacer" /><span className="faint" style={{ fontSize: 12.5 }}><span className="dot live" /> read from {CHAIN.chainId}</span></div>
+      {rows.length === 0 && <p className="faint" style={{ padding: 14, margin: 0 }}>Reading the chain…</p>}
+      {rows.map((f) => {
+        const buy = (f.kind === "open") === f.long;
+        return (
+          <div key={key(f)} className={`lf-row ${fresh.has(key(f)) ? "fresh" : ""}`}>
+            <TokenIcon symbol={f.market} size={22} />
+            <span className="lf-what"><b className={f.kind === "liquidate" ? "warn" : buy ? "long" : "short"}>{verb(f)}</b> {f.market}-PERP</span>
+            <span className="lf-who faint">{who(f.trader)}</span>
+            <span className="lf-size num">${money(f.size, 0)}</span>
+            <span className="lf-time faint num">{ago(f.time)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export function Landing({ theme, toggleTheme, go }: { theme: string; toggleTheme: () => void; go: (r: string) => void }) {
   const { perpMarkets, fills, vault, markets } = useHearth();
-  const fire = useRef<HTMLDivElement>(null);
-  const night = theme !== "day";
-  useAmbientSparks(fire, 5, night);
-  useReveal();
-
-  // Each real fill rises from the fire as a labelled spark: the newest few on arrival, then every new one.
-  const seen = useRef<Set<string> | null>(null);
-  useEffect(() => {
-    if (!fills.length || !fire.current) return;
-    const key = (f: Fill) => `${f.time}${f.trader}${f.size}${f.kind}`;
-    let batch: Fill[];
-    if (!seen.current) {
-      seen.current = new Set(fills.map(key));
-      batch = fills.slice(0, 5).reverse();
-    } else {
-      batch = fills.filter((f) => !seen.current!.has(key(f))).reverse();
-      batch.forEach((f) => seen.current!.add(key(f)));
-    }
-    const timers = batch.map((f, i) => setTimeout(() => {
-      const r = fire.current?.getBoundingClientRect();
-      if (!r || r.bottom < 0) return;
-      const buy = (f.kind === "open") === f.long;
-      sparks({
-        x: r.left + r.width * (0.3 + Math.random() * 0.4), y: r.top + r.height * 0.6,
-        n: f.kind === "liquidate" ? 60 : 14, spread: r.width * 0.5, power: 1.1,
-        tone: f.kind === "liquidate" ? "ember" : buy ? "long" : "short", label: fillLabel(f),
-      });
-    }, 900 + i * 1700));
-    void timers; // not cancelled: StrictMode re-runs effects and would drop the opening sparks
-  }, [fills]);
-
   const volume = perpMarkets.reduce((s, m) => s + m.volume, 0);
+  const oi = perpMarkets.reduce((s, m) => s + m.longSize + m.shortSize, 0);
   const lent = markets.reduce((s, m) => s + (m.totalSupply * m.price) / 10 ** m.decimals, 0) / 1e8;
 
   return (
     <div className="landing">
       <header className="l-top">
-        <a className="brand" href="#/"><Logo size={28} /><span className="fell" style={{ fontSize: 27 }}>Emberhall</span></a>
-        <nav className="nav" aria-label="Main">{NAV.slice(0, 5).map((n) => <a key={n.route} href={`#/${n.route}`}>{n.label}</a>)}</nav>
+        <a className="brand" href="#/"><Logo size={28} /><span className="brand-name">Emberhall</span></a>
+        <nav className="nav" aria-label="Main">{NAV.map((n) => <a key={n.route} href={`#/${n.route}`}>{n.label}</a>)}</nav>
         <div className="top-right">
           <ThemeButton theme={theme} toggle={toggleTheme} className="icon-btn" />
           <WalletButton />
@@ -72,36 +67,29 @@ export function Landing({ theme, toggleTheme, go }: { theme: string; toggleTheme
       </header>
 
       <section className="hero">
-        <img src={night ? "art/hero-night.webp" : "art/hero-day.webp"} alt="A stone tavern at night, its hearth burning beside a set of brass scales" />
-        {night && (
-          <>
-            <div className="lamp" style={{ left: "41.5%", top: "28%", width: 90, height: 90, animationDelay: "-1.1s" }} />
-            <div className="lamp" style={{ left: "60.5%", top: "21%", width: 80, height: 80, animationDelay: "-2.3s" }} />
-            <div className="lamp" style={{ left: "78%", top: "7%", width: 120, height: 120 }} />
-          </>
-        )}
-        <div ref={fire} className="hearthfire" style={{ left: "85.5%", top: "47%", width: "7%", height: "8%" }} />
         <div className="hero-copy">
-          <h1><span>Every trade</span><span>is a spark.</span></h1>
+          <h1>Perpetual futures and lending on gno.land</h1>
           <p className="lede">
-            Emberhall is a perpetuals exchange and a lending market written in Gno, running on the gno.land testnet.
-            The sparks rising from the fire are real fills, read from the chain as they land.
+            Trade BTC, ETH, SOL and GNOT with up to 25x leverage, or lend tokens for interest.
+            Every position, price and payout lives in Gno realms on the {CHAIN.chainId} testnet.
           </p>
           <div className="ctas">
             <button className="btn btn-ember btn-lg" onClick={() => go("trade/BTC")}>Open the terminal</button>
-            <a className="link" href="#/lend">or lend for interest</a>
+            <button className="btn btn-ghost btn-lg" onClick={() => go("lend")}>Lend and borrow</button>
           </div>
+          <dl className="hero-stats">
+            <div><dt>Traded</dt><dd className="num">${money(volume, 0)}</dd></div>
+            <div><dt>Open interest</dt><dd className="num">${money(oi, 0)}</dd></div>
+            <div><dt>Vault liquidity</dt><dd className="num">${money(vault?.nav ?? 0, 0)}</dd></div>
+            <div><dt>Supplied to lend</dt><dd className="num">${lent.toLocaleString("en-US", { maximumFractionDigits: 0 })}</dd></div>
+          </dl>
         </div>
-        <div className="hero-tick">
-          <span className="dot live" /> {CHAIN.chainId} · {fills[0] ? `last fill ${ago(fills[0].time)}` : "reading the chain"} · ${money(volume, 0)} traded · ${lent.toLocaleString("en-US", { maximumFractionDigits: 0 })} lent
-        </div>
+        <LiveFills fills={fills} />
       </section>
 
       <section className="l-section">
-        <div className="reveal">
-          <h2>Tonight's board</h2>
-          <p className="sub">Five markets, priced by the Emberhall oracle and refreshed from the chain every few seconds. Pick one to open the terminal.</p>
-        </div>
+        <h2>Markets</h2>
+        <p className="sub">Prices come from the on-chain oracle and refresh every few seconds. Choose a market to open the terminal.</p>
         <Board markets={perpMarkets} go={go} />
       </section>
 
@@ -109,23 +97,23 @@ export function Landing({ theme, toggleTheme, go }: { theme: string; toggleTheme
         <Explainer markets={perpMarkets} />
       </section>
 
-      <section className="l-section reveal">
-        <h2>Under the hood</h2>
-        <p className="sub">Emberhall is six Gno packages and a small bot server. Every number on this page comes from one of them.</p>
+      <section className="l-section">
+        <h2>How it's built</h2>
+        <p className="sub">Six Gno packages and a small bot server. Every number on this page comes from one of them.</p>
         <div className="under">
           <div>
-            <h4>The perp realm</h4>
-            <p>Positions, open interest, funding and the vault's <b className="num">${money(vault?.nav ?? 0, 0)}</b> of liquidity live in one realm. Liquidations and take-profit fills are open to anyone.</p>
-            <a className="link" href={`${CHAIN.gnoweb}/r/${NS}/hearth/perp`} target="_blank" rel="noreferrer">Read it on gnoweb</a>
+            <h4>Perp realm</h4>
+            <p>Positions, open interest, funding and the vault's <b className="num">${money(vault?.nav ?? 0, 0)}</b> of liquidity live in one realm. Anyone can liquidate a position or fill a take-profit order.</p>
+            <a className="link" href={`${CHAIN.gnoweb}/r/${NS}/hearth/perp`} target="_blank" rel="noreferrer">View on gnoweb</a>
           </div>
           <div>
-            <h4>The lending pool</h4>
+            <h4>Lending pool</h4>
             <p>A Compound-style money market for GNOT and GRC20 tokens, with kinked rate curves and health-factor liquidations, built on a reusable math package.</p>
-            <a className="link" href={`${CHAIN.gnoweb}/r/${NS}/hearth/pool`} target="_blank" rel="noreferrer">Read it on gnoweb</a>
+            <a className="link" href={`${CHAIN.gnoweb}/r/${NS}/hearth/pool`} target="_blank" rel="noreferrer">View on gnoweb</a>
           </div>
           <div>
-            <h4>The night shift</h4>
-            <p>A feeder publishes real BTC, ETH, SOL and GNOT prices, a keeper liquidates and fills orders, and four labelled bots trade so the board is never empty.</p>
+            <h4>Bots</h4>
+            <p>A feeder publishes real BTC, ETH, SOL and GNOT prices, a keeper liquidates and fills orders, and four labelled bots trade so the markets keep moving.</p>
             <a className="link" href={REPO_URL} target="_blank" rel="noreferrer">Read the source</a>
           </div>
         </div>
@@ -168,7 +156,7 @@ function Board({ markets, go }: { markets: PerpMarket[]; go: (r: string) => void
     );
   }, []);
   return (
-    <div className="board reveal" role="list">
+    <div className="board" role="list">
       <div className="board-head"><span>Market</span><span>Last 48 hours</span><span>Price</span><span>Open interest</span><span>Funding per day</span><span /></div>
       {markets.map((m) => {
         const pts = series[m.symbol] ?? [];
@@ -183,7 +171,7 @@ function Board({ markets, go }: { markets: PerpMarket[]; go: (r: string) => void
             </div>
             <div className="meta num"><span>long / short</span>${money(m.longSize, 0)} / ${money(m.shortSize, 0)}</div>
             <div className="meta num"><span>{m.fundingBpsDay > 0 ? "longs pay" : m.fundingBpsDay < 0 ? "shorts pay" : "balanced"}</span>{(Math.abs(m.fundingBpsDay) / 100).toFixed(3)}%</div>
-            <span className="link" style={{ justifySelf: "end" }}>Trade</span>
+            <span className="btn btn-ghost btn-sm" style={{ justifySelf: "end" }}>Trade</span>
           </div>
         );
       })}
@@ -228,10 +216,10 @@ function Explainer({ markets }: { markets: PerpMarket[] }) {
   const liqY = shown ? y(shown) : h;
 
   return (
-    <div className="explain reveal">
+    <div className="explain">
       <div className="control">
-        <h2 style={{ marginBottom: 0 }}>How far is too far?</h2>
-        <p className="sub" style={{ margin: 0 }}>Leverage decides how much the price can move against you before a keeper closes the position. Drag it and watch the line over the last {days || 5} days of Bitcoin.</p>
+        <h2 style={{ marginBottom: 0 }}>How far can the price move?</h2>
+        <p className="sub" style={{ margin: 0 }}>Leverage decides how much the price can move against you before a keeper closes the position. Drag the slider to see the liquidation price against the last {days || 5} days of Bitcoin.</p>
         <div className="seg" data-side={long ? "long" : "short"} role="radiogroup" aria-label="Side">
           <button role="radio" aria-checked={long} className={long ? "on" : ""} onClick={() => setLong(true)}>Long</button>
           <button role="radio" aria-checked={!long} className={!long ? "on" : ""} onClick={() => setLong(false)}>Short</button>

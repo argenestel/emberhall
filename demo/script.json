@@ -1,0 +1,12 @@
+[
+ {"id":"01-hero","text":"This is Emberhall: perpetual futures and lending, written in Gno and running live on the gno.land testnet. Every spark rising from this fire is a real trade, read straight from the chain."},
+ {"id":"02-board","text":"Five markets trade tonight. Bitcoin, Ether, Solana and GNOT follow real market prices through an on-chain oracle. HLUM is a test token."},
+ {"id":"03-explain","text":"Before you trade, the page shows what leverage really means. Move the slider, and it tells you how often Bitcoin has moved far enough to liquidate you."},
+ {"id":"04-terminal","text":"The terminal puts it all on one screen. The chart lays the on-chain mark price over Coinbase candles, with every Emberhall fill marked on it. Switching markets takes one click."},
+ {"id":"05-live","text":"Here's a trade landing right now: a ten-times long on Ether, sent from gnokey. A few seconds later it's in the tape and in the open positions, with its liquidation price and live profit and loss."},
+ {"id":"06-vault","text":"Every trade is made against a shared liquidity vault. It earns fees, funding and liquidated margin, and pays traders when they win. Anyone can deposit and share in it."},
+ {"id":"07-lend","text":"Emberhall is also a money market. Supply GNOT or test tokens to earn interest, borrow against them, and keep your health factor above one."},
+ {"id":"08-risk","text":"Positions close to liquidation are public. A keeper bot closes them, but anyone can, and earns a fee for it. The leaderboard ranks every trader by realized profit."},
+ {"id":"09-gnoweb","text":"Underneath, it's plain Gno. Each realm renders its own page on gnoweb, and every function can be called from gnokey or from another realm."},
+ {"id":"10-outro","text":"Emberhall. Every trade is a spark."}
+]
