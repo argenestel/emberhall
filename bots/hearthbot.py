@@ -108,9 +108,15 @@ def password():
 
 
 def gnokey(args, timeout=90):
-    p = subprocess.run(["gnokey"] + args, input=password() + "\n", capture_output=True,
-                       text=True, timeout=timeout)
-    return p.returncode, p.stdout + p.stderr
+    # every gnokey process opens the shared keybase; with many bots two can collide on its lock
+    for attempt in range(6):
+        p = subprocess.run(["gnokey"] + args, input=password() + "\n", capture_output=True,
+                           text=True, timeout=timeout)
+        out = p.stdout + p.stderr
+        if "resource temporarily unavailable" not in out:
+            return p.returncode, out
+        time.sleep(0.4 + random.random() * 1.6 * (attempt + 1))
+    return p.returncode, out
 
 
 def tx_error(out):
