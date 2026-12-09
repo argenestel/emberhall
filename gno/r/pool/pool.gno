@@ -959,15 +959,29 @@ func renderHome() string {
 		usd(supplied), usd(borrowed), accounts.Size(), totalTxs))
 
 	b.WriteString("## Markets\n\n")
-	b.WriteString("| Asset | Price | Supplied | Borrowed | Utilization | Supply APY | Borrow APY | Collateral factor |\n")
-	b.WriteString("|---|---:|---:|---:|---:|---:|---:|---:|\n")
+	b.WriteString("| Asset | Price | Supplied | Borrowed | APY (supply / borrow) |\n")
+	b.WriteString("|---|---:|---:|---:|---:|\n")
 	for _, m := range ms {
 		u := m.utilization()
-		b.WriteString(ufmt.Sprintf("| **%s** | $%s | %s | %s | %s | %s | %s | %s |\n",
-			m.Symbol, usd(viewPrice(m)), amt(m.totalAssets(), m.Decimals), amt(m.totalBorrows(), m.Decimals),
-			pct(u), pct(m.Model.SupplyRateBps(u, m.ReserveFactorBps)), pct(m.Model.BorrowRateBps(u)),
-			pct(m.CollateralFactorBps)))
+		b.WriteString(ufmt.Sprintf("| **%s** | $%s | %s | %s | %s / %s |\n",
+			m.Symbol, fixed(viewPrice(m), 8, 4), amt(m.totalAssets(), m.Decimals), amt(m.totalBorrows(), m.Decimals),
+			pct(m.Model.SupplyRateBps(u, m.ReserveFactorBps)), pct(m.Model.BorrowRateBps(u))))
 	}
+	b.WriteString("\n_Utilization: ")
+	for i, m := range ms {
+		if i > 0 {
+			b.WriteString(" · ")
+		}
+		b.WriteString(m.Symbol + " " + pct(m.utilization()))
+	}
+	b.WriteString(". Collateral factors: ")
+	for i, m := range ms {
+		if i > 0 {
+			b.WriteString(" · ")
+		}
+		b.WriteString(m.Symbol + " " + pct(m.CollateralFactorBps))
+	}
+	b.WriteString("._\n\n")
 
 	rows := atRisk(5)
 	if len(rows) > 0 {
@@ -1037,7 +1051,7 @@ func mustMarketBySymbol(sym string) *Market {
 func usd(v int64) string { return fixed(v, 8, 2) }
 
 func amt(v int64, decimals int) string {
-	shown := 4
+	shown := 2
 	if decimals < shown {
 		shown = decimals
 	}

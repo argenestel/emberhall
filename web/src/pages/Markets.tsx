@@ -97,11 +97,15 @@ function RateCurve({ m }: { m: Market }) {
       <text x={x(m.model.kink) + 4} y={14} fontSize="11" fill="var(--ink-3)">kink {pct(m.model.kink, 0)}</text>
       <path d={d} fill="none" stroke="var(--ink)" strokeWidth="2" />
       <path d={sup} fill="none" stroke="var(--safe)" strokeWidth="2" />
-      <line x1={x(m.utilBps)} x2={x(m.utilBps)} y1={pad} y2={H - pad} stroke="var(--amber)" strokeWidth="2" />
+      <line x1={x(m.utilBps)} x2={x(m.utilBps)} y1={y(m.borrowRateBps)} y2={H - pad} stroke="var(--amber)" strokeWidth="1.5" strokeDasharray="2 3" />
       <circle cx={x(m.utilBps)} cy={y(m.borrowRateBps)} r="4.5" fill="var(--amber)" />
       <text x={pad} y={H + 14} fontSize="11" fill="var(--ink-3)">0%</text>
       <text x={W - pad} y={H + 14} fontSize="11" fill="var(--ink-3)" textAnchor="end">100% utilization</text>
-      <text x={W - pad} y={y(pts[pts.length - 1][1]) + 14} fontSize="11" fill="var(--ink-2)" textAnchor="end">borrow</text>
+      <text x={x(m.utilBps) + 8} y={y(m.borrowRateBps) - 8} fontSize="11" fill="var(--amber)">now {pct(m.utilBps, 0)}</text>
+      <g fontSize="11">
+        <rect x={pad} y={pad} width="10" height="2" fill="var(--ink)" /><text x={pad + 14} y={pad + 5} fill="var(--ink-2)">borrow</text>
+        <rect x={pad + 66} y={pad} width="10" height="2" fill="var(--safe)" /><text x={pad + 80} y={pad + 5} fill="var(--ink-2)">supply</text>
+      </g>
     </svg>
   );
 }
