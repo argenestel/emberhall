@@ -7,7 +7,7 @@ Wants=network-online.target
 ExecStart=/usr/bin/python3 -u /opt/hearth-bots/hearthbot.py
 Restart=always
 RestartSec=20
-Environment=TRADE_EVERY_MIN=45
+Environment=TRADE_EVERY_MIN=20
 Environment=PUSH_MOVE=0.004
 Environment=HOME=/root
 StateDirectory=hearth-bots

@@ -327,6 +327,10 @@ PERSONAS = {
     "bot-ash": ({"GNOT": 8, "HLUM": 2}, (3, 8), (80, 500), "contrarian"),
     "bot-cinder": ({"GNOT": 5, "HLUM": 4, "ETH": 1}, (10, 20), (20, 120), "degen"),
     "bot-flint": ({"GNOT": 7, "HLUM": 2, "BTC": 1}, (2, 4), (300, 1500), "swing"),
+    "bot-tinder": ({"GNOT": 9, "HLUM": 1}, (3, 9), (40, 250), "momentum"),
+    "bot-kindle": ({"GNOT": 5, "HLUM": 5}, (2, 6), (100, 600), "contrarian"),
+    "bot-blaze": ({"GNOT": 8, "ETH": 1, "BTC": 1}, (4, 9), (150, 900), "swing"),
+    "bot-pyre": ({"GNOT": 6, "HLUM": 3, "BTC": 1}, (5, 20), (20, 150), "degen"),
 }
 MAX_LEV = {"BTC": 25, "ETH": 25, "SOL": 20, "GNOT": 10, "HLUM": 10}
 
