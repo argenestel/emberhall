@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CHAIN, PERP_META, REPO_URL } from "../config";
 import { TokenIcon, WalletButton } from "../components/bits";
-import { Roll } from "../components/motion";
+import { Roll, useFlash, useParallax, useReveal } from "../components/motion";
 import { Logo, NAV } from "../components/Shell";
 import { ago } from "../lib/format";
 import { chartData, liqPriceFor, type Fill, type PerpMarket } from "../lib/perp";
@@ -58,7 +58,8 @@ function Gallery({ go }: { go: (r: string) => void }) {
     <div className="gallery">
       {SCENES.map((s, i) => (
         <button key={s.route} className={`g-card ${open === i ? "open" : ""}`} onMouseEnter={() => setOpen(i)} onFocus={() => setOpen(i)} onClick={() => go(s.route)}
-          style={{ backgroundImage: `url(art/${s.art})` }} aria-label={`${s.title}: ${s.text}`}>
+          aria-label={`${s.title}: ${s.text}`}>
+          <span className="g-img" style={{ backgroundImage: `url(art/${s.art})` }} aria-hidden />
           <span className="g-pill"><span className="faint">{i + 1}</span> {s.label}</span>
           <span className="g-text"><b>{s.title}</b><span>{s.text}</span></span>
         </button>
@@ -71,10 +72,14 @@ export function Landing({ go }: { theme?: string; toggleTheme?: () => void; go: 
   const { perpMarkets, fills, vault, markets, openPositions } = useHearth();
   const volume = perpMarkets.reduce((s, m) => s + m.volume, 0);
   const lent = markets.reduce((s, m) => s + (m.totalSupply * m.price) / 10 ** m.decimals, 0) / 1e8;
+  const heroRef = useRef<HTMLElement>(null);
+  useParallax(heroRef);
+  useReveal([perpMarkets.length > 0]);
 
   return (
     <div className="landing">
-      <section className="chero" style={{ backgroundImage: "url(art/hero-night.webp)" }}>
+      <section className="chero" ref={heroRef}>
+        <div className="chero-bg" style={{ backgroundImage: "url(art/hero-night.webp)" }} aria-hidden />
         <header className="c-top">
           <a className="brand" href="#/"><Logo size={30} /><span className="brand-name">Emberhall</span></a>
           <nav className="c-nav" aria-label="Main">{NAV.slice(0, 4).map((n) => <a key={n.route} href={`#/${n.route}`}>{n.label}</a>)}</nav>
@@ -98,10 +103,10 @@ export function Landing({ go }: { theme?: string; toggleTheme?: () => void; go: 
 
       <div className="paper">
         <section className="p-section" id="markets">
-          <h2 className="p-title">GNOT first, priced on chain and moving right now.</h2>
-          <p className="p-sub">GNOT, Bitcoin and Ether follow real prices through the Emberhall oracle. HLUM is a GRC20 test token on gno.land. Choose a market to open the terminal.</p>
-          <div className="frame"><Board markets={perpMarkets} go={go} /></div>
-          <div className="leads">
+          <h2 className="p-title" data-reveal>GNOT first, priced on chain and moving right now.</h2>
+          <p className="p-sub" data-reveal style={{ ["--d" as any]: "80ms" }}>GNOT, Bitcoin and Ether follow real prices through the Emberhall oracle. HLUM is a GRC20 test token on gno.land. Choose a market to open the terminal.</p>
+          <div className="frame" data-reveal style={{ ["--d" as any]: "160ms" }}><Board markets={perpMarkets} go={go} /></div>
+          <div className="leads" data-reveal style={{ ["--d" as any]: "120ms" }}>
             <p><b>One vault —</b> every trade is made against a shared liquidity pool holding <span className="num">${money(vault?.nav ?? 0, 0)}</span>. It earns fees and funding and pays winning traders.</p>
             <p><b>Open liquidations —</b> anyone can close an unhealthy position or fill a take-profit order and keep the keeper fee. Nothing waits on us.</p>
             <p><b>Lending too —</b> <span className="num">${lent.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span> is supplied to the money market, with kinked rates and health-factor liquidations.</p>
@@ -109,9 +114,9 @@ export function Landing({ go }: { theme?: string; toggleTheme?: () => void; go: 
         </section>
 
         <section className="p-section wide">
-          <h2 className="p-title">From a first trade to keeping the market solvent.</h2>
-          <p className="p-sub">Four places to start. Each one reads and writes the same realms on {CHAIN.chainId}.</p>
-          <Gallery go={go} />
+          <h2 className="p-title" data-reveal>From a first trade to keeping the market solvent.</h2>
+          <p className="p-sub" data-reveal style={{ ["--d" as any]: "80ms" }}>Four places to start. Each one reads and writes the same realms on {CHAIN.chainId}.</p>
+          <div data-reveal style={{ ["--d" as any]: "160ms" }}><Gallery go={go} /></div>
         </section>
 
         <section className="p-section">
@@ -119,11 +124,12 @@ export function Landing({ go }: { theme?: string; toggleTheme?: () => void; go: 
         </section>
 
         <section className="p-section wide">
-          <div className="band" style={{ backgroundImage: "url(art/final-dawn.webp)" }}>
+          <div className="band" data-reveal>
+            <div className="band-img" style={{ backgroundImage: "url(art/final-dawn.webp)" }} aria-hidden />
             <h2>Plain Gno underneath.</h2>
             <p>Six packages and a small bot server. Every number on this page comes from one of them.</p>
           </div>
-          <div className="leads narrow">
+          <div className="leads narrow" data-reveal style={{ ["--d" as any]: "120ms" }}>
             <p><b>Perp realm —</b> positions, open interest, funding and the vault live in one realm. <a className="link" href={`${CHAIN.gnoweb}/r/${NS}/hearth/perp`} target="_blank" rel="noreferrer">View on gnoweb</a></p>
             <p><b>Lending pool —</b> a Compound-style money market built on a reusable math package. <a className="link" href={`${CHAIN.gnoweb}/r/${NS}/hearth/pool`} target="_blank" rel="noreferrer">View on gnoweb</a></p>
             <p><b>Bots —</b> a feeder publishes real prices, a keeper liquidates, and four labelled bots keep the markets moving. <a className="link" href={REPO_URL} target="_blank" rel="noreferrer">Read the source</a></p>
@@ -154,9 +160,27 @@ function Spark({ points, up }: { points: number[]; up: boolean }) {
   const color = up ? "var(--moss)" : "var(--rust)";
   return (
     <svg className="spark" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" width="100%" height={h} aria-hidden>
-      <path d={`${d} L${w},${h} L0,${h} Z`} fill={color} opacity="0.08" />
-      <path className="line" d={d} fill="none" stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+      <path className="area" d={`${d} L${w},${h} L0,${h} Z`} fill={color} opacity="0.08" />
+      <path className="line" d={d} fill="none" stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" pathLength={1} />
     </svg>
+  );
+}
+
+function BoardRow({ m, i, pts, go }: { m: PerpMarket; i: number; pts: number[]; go: (r: string) => void }) {
+  const flash = useFlash(m.price);
+  const chg = pts.length > 1 ? (m.price / 1e8 / pts[0] - 1) * 100 : 0;
+  return (
+    <div className="board-row" role="listitem" style={{ ["--i" as any]: i }} onClick={() => go(`trade/${m.symbol}`)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && go(`trade/${m.symbol}`)}>
+      <div className="sym"><TokenIcon symbol={m.symbol} size={36} /><div><b>{m.symbol}</b><small>{m.name}, up to {m.maxLeverage}x</small></div></div>
+      <Spark points={pts} up={chg >= 0} />
+      <div>
+        <div className={`px num ${flash}`}><Roll text={"$" + px(m.price, m.symbol)} /></div>
+        <div className={`num right ${chg >= 0 ? "long" : "short"}`} style={{ fontSize: 12.5, marginTop: 4 }}>{pts.length > 1 ? `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%` : ""}</div>
+      </div>
+      <div className="meta num"><span>long / short</span>${money(m.longSize, 0)} / ${money(m.shortSize, 0)}</div>
+      <div className="meta num"><span>{m.fundingBpsDay > 0 ? "longs pay" : m.fundingBpsDay < 0 ? "shorts pay" : "balanced"}</span>{(Math.abs(m.fundingBpsDay) / 100).toFixed(3)}%</div>
+      <span className="btn btn-ghost btn-sm go-btn" style={{ justifySelf: "end" }}>Trade <span className="arrow" aria-hidden>›</span></span>
+    </div>
   );
 }
 
@@ -170,23 +194,10 @@ function Board({ markets, go }: { markets: PerpMarket[]; go: (r: string) => void
   return (
     <div className="board" role="list">
       <div className="board-head"><span>Market</span><span>Last 48 hours</span><span>Price</span><span>Open interest</span><span>Funding per day</span><span /></div>
-      {markets.map((m) => {
-        const pts = series[m.symbol] ?? [];
-        const chg = pts.length > 1 ? (m.price / 1e8 / pts[0] - 1) * 100 : 0;
-        return (
-          <div key={m.symbol} className="board-row" role="listitem" onClick={() => go(`trade/${m.symbol}`)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && go(`trade/${m.symbol}`)}>
-            <div className="sym"><TokenIcon symbol={m.symbol} size={36} /><div><b>{m.symbol}</b><small>{m.name}, up to {m.maxLeverage}x</small></div></div>
-            <Spark points={pts} up={chg >= 0} />
-            <div>
-              <div className="px num"><Roll text={"$" + px(m.price, m.symbol)} /></div>
-              <div className={`num right ${chg >= 0 ? "long" : "short"}`} style={{ fontSize: 12.5, marginTop: 4 }}>{pts.length > 1 ? `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%` : ""}</div>
-            </div>
-            <div className="meta num"><span>long / short</span>${money(m.longSize, 0)} / ${money(m.shortSize, 0)}</div>
-            <div className="meta num"><span>{m.fundingBpsDay > 0 ? "longs pay" : m.fundingBpsDay < 0 ? "shorts pay" : "balanced"}</span>{(Math.abs(m.fundingBpsDay) / 100).toFixed(3)}%</div>
-            <span className="btn btn-ghost btn-sm" style={{ justifySelf: "end" }}>Trade ›</span>
-          </div>
-        );
-      })}
+      {markets.length === 0 && [0, 1, 2, 3].map((i) => (
+        <div key={i} className="board-row skeleton" aria-hidden><span /><span /><span /><span /><span /><span /></div>
+      ))}
+      {markets.map((m, i) => <BoardRow key={m.symbol} m={m} i={i} pts={series[m.symbol] ?? []} go={go} />)}
     </div>
   );
 }
@@ -228,7 +239,7 @@ function Explainer({ markets }: { markets: PerpMarket[] }) {
   const liqY = shown ? y(shown) : h;
 
   return (
-    <div className="explain">
+    <div className="explain" data-reveal>
       <div className="control">
         <h2 className="p-title" style={{ textAlign: "left", margin: 0 }}>How far can the price move?</h2>
         <p className="p-sub" style={{ textAlign: "left", margin: 0 }}>Leverage decides how much the price can move against you before a keeper closes the position. Drag the slider to see the liquidation price against the last {days || 5} days of Bitcoin.</p>

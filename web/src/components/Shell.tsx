@@ -41,7 +41,7 @@ export function Shell({ route, go, children }: {
         </header>
         <nav className="mobile-nav" aria-label="Main">{links}</nav>
       </div>
-      <main>{children}</main>
+      <main key={section} className="route-enter">{children}</main>
       <StatusBar />
     </div>
   );

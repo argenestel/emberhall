@@ -179,7 +179,7 @@ export function PriceChart({ symbol, theme, fills, positions, livePrice }: {
             <span className={shown.close >= shown.open ? "long" : "short"}>C {fmt(shown.close, meta.digits)}</span>
           </div>
         )}
-        {!data && <div className="loading">{err ? `Chart data unavailable: ${err}` : "Loading chart…"}</div>}
+        {!data && <div className={`loading ${err ? "" : "pulse"}`}>{err ? `Chart data unavailable: ${err}` : "Loading chart…"}</div>}
         <div ref={box} style={{ position: "absolute", inset: 0 }} />
       </div>
       <div className="chart-foot">

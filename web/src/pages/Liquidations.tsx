@@ -51,7 +51,10 @@ export function Liquidations() {
                     <td className="r">${money(p.size, 0)}</td>
                     <td className="r">{px(p.markPrice, p.market)}</td>
                     <td className="r warn">{px(p.liqPrice, p.market)}</td>
-                    <td className={`r ${p.liquidatable ? "short" : dist < 0.02 ? "warn" : ""}`}>{p.liquidatable ? "now" : (dist * 100).toFixed(2) + "%"}</td>
+                    <td className={`r ${p.liquidatable ? "short" : dist < 0.02 ? "warn" : ""}`}>
+                      <span className="distbar" aria-hidden><i style={{ width: `${Math.max(4, Math.min(100, (1 - Math.min(dist, 0.25) / 0.25) * 100))}%` }} className={p.liquidatable || dist < 0.02 ? "hot" : dist < 0.06 ? "warm" : ""} /></span>
+                      {p.liquidatable ? "now" : (dist * 100).toFixed(2) + "%"}
+                    </td>
                     <td className="r">${money(p.size * 0.005)}</td>
                     <td className="r">{p.liquidatable && <button className="btn btn-ember btn-sm" onClick={() => liquidate(p.id)}>Liquidate</button>}</td>
                   </tr>

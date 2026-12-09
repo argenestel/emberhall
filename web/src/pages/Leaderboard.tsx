@@ -24,7 +24,7 @@ export function Leaderboard() {
               <tbody>
                 {(rows ?? []).map((r, i) => (
                   <tr key={r.trader} style={r.trader === address ? { background: "color-mix(in srgb, var(--ember) 12%, transparent)" } : undefined}>
-                    <td><span className={`rank ${i < 3 ? "top" : ""}`}>{i + 1}</span></td>
+                    <td><span className={`rank ${i < 3 ? "top medal-" + (i + 1) : ""}`}>{i + 1}</span></td>
                     <td>{who(r.trader, address)} {BOTS[r.trader] ? null : <span className="faint" style={{ fontSize: 11.5 }}>{r.trader.slice(0, 10)}…</span>}</td>
                     <td className={`r ${r.pnl >= 0 ? "long" : "short"}`}>{signed(r.pnl)}</td>
                     <td className="r">${money(r.volume, 0)}</td>

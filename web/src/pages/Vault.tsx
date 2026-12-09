@@ -59,13 +59,16 @@ export function Vault() {
             <p style={{ margin: 0 }}>A slice of open interest stays locked so winning traders can always be paid. Right now <b className="num" style={{ color: "var(--ink)" }}>${money(vault?.reserved ?? 0)}</b> is locked and <b className="num" style={{ color: "var(--ink)" }}>${money(free)}</b> can be withdrawn.</p>
             <p style={{ margin: 0 }}>New positions are refused when the long and short imbalance in a market would exceed the vault's net asset value, so one side cannot outgrow the money backing it.</p>
             <table className="tbl num" style={{ marginTop: 6 }}>
-              <thead><tr><th>Market</th><th className="r">Longs</th><th className="r">Shorts</th><th className="r">Net exposure</th><th className="r">Funding per day</th></tr></thead>
+              <thead><tr><th>Market</th><th className="r">Longs</th><th className="r">Shorts</th><th>Balance</th><th className="r">Net exposure</th><th className="r">Funding per day</th></tr></thead>
               <tbody>
                 {perpMarkets.map((m) => (
                   <tr key={m.symbol}>
                     <td>{m.symbol}-PERP</td>
                     <td className="r long">${money(m.longSize, 0)}</td>
                     <td className="r short">${money(m.shortSize, 0)}</td>
+                    <td><span className="splitbar" aria-label={`${Math.round((m.longSize / Math.max(1, m.longSize + m.shortSize)) * 100)}% long`}>
+                      {m.longSize + m.shortSize > 0 ? <><i className="l" style={{ width: `${(m.longSize / (m.longSize + m.shortSize)) * 100}%` }} /><i className="s" /></> : <i className="flat" />}
+                    </span></td>
                     <td className="r">{m.longSize === m.shortSize ? "flat" : `${m.longSize > m.shortSize ? "short" : "long"} $${money(Math.abs(m.longSize - m.shortSize), 0)}`}</td>
                     <td className="r">{(m.fundingBpsDay / 100).toFixed(3)}%</td>
                   </tr>

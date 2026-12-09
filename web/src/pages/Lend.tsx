@@ -18,9 +18,11 @@ export function Lend() {
   return (
     <div className="page">
       <Banner art="card-borrow.webp" focus="50% 55%" title="Lend and borrow">
+        {markets.length === 0 ? <span className="sk-text">Reading the pool from gno.land…</span> : <>
         <b>{usd(totalSupplied)}</b> is supplied across {markets.map((m) => m.symbol).join(", ")} and <b>{usd(totalBorrowed)}</b> is borrowed against it.
         {best ? <> {best.symbol} pays the most right now, <b>{pct(best.supplyRateBps)}</b> a year.</> : null}
         {account && account.debt > 0 ? <> Your health factor is <b>{hf(account.healthFactor)}</b>; below 1.00 anyone can liquidate you.</> : " Borrowing is safe while your health factor stays above 1.00."}
+        </>}
       </Banner>
 
       <div className="grid-main">

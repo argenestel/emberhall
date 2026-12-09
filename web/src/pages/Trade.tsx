@@ -32,7 +32,15 @@ export function Trade({ symbol, go, theme }: { symbol: string; go: (r: string) =
     if (m) document.title = `${px(m.price, m.symbol)} ${m.symbol}-PERP · Emberhall`;
     return () => { document.title = "Emberhall"; };
   }, [m?.price, m?.symbol]);
-  if (!m) return <div className="empty" style={{ minHeight: "60vh" }}>Reading markets from gno.land…</div>;
+  if (!m) return (
+    <div className="term term-skeleton" aria-busy="true" aria-label="Reading markets from gno.land">
+      <div className="panel strip"><span className="sk w30" /><span className="sk w15" /><span className="sk w20" /></div>
+      <div className="panel chart"><span className="sk-chart" /></div>
+      <div className="panel tape">{Array.from({ length: 9 }, (_, i) => <span key={i} className="sk row" />)}</div>
+      <div className="panel ticket"><span className="sk w60" /><span className="sk tall" /><span className="sk tall" /><span className="sk w80" /></div>
+      <div className="panel bottom">{Array.from({ length: 4 }, (_, i) => <span key={i} className="sk row" />)}</div>
+    </div>
+  );
   return (
     <div className="term">
       <Strip m={m} markets={perpMarkets} go={go} />
@@ -111,7 +119,7 @@ function Strip({ m, markets, go }: { m: PerpMarket; markets: PerpMarket[]; go: (
           document.body,
         )}
       </div>
-      <div ref={priceRef} className={`bigprice num ${dir}`} aria-live="polite"><Roll text={"$" + px(m.price, m.symbol)} /></div>
+      <div ref={priceRef} className={`bigprice num ${dir} ${dir ? "flash-" + dir : ""}`} aria-live="polite"><Roll text={"$" + px(m.price, m.symbol)} /></div>
       <div className="stat ora"><span>Oracle update</span><b className="num">{ago(m.priceAt)}</b></div>
       <div className="stat">
         <span>Open interest, long / short</span>
