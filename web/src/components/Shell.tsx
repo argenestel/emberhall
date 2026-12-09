@@ -14,12 +14,7 @@ export const NAV = [
 ];
 
 export function Logo({ size = 26 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="9" fill="var(--ember)" />
-      <path d="M16 6.5c2.9 3.7 6 6.2 6 10.6a6 6 0 0 1-12 0c0-2.6 1.3-4.3 2.6-5.5.4 1.9 1.1 2.9 2.4 3.4-.6-2.9.2-5.8 1-8.5Z" fill="var(--ember-ink)" />
-    </svg>
-  );
+  return <img src="favicon.svg" width={size} height={size} alt="" aria-hidden style={{ display: "block", borderRadius: size * 0.19 }} />;
 }
 
 export function Shell({ route, go, theme, toggleTheme, children }: {
