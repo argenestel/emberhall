@@ -1,6 +1,6 @@
 // Retakes the README / DoraHacks screenshots from the live site (same file names).
 import { chromium } from "playwright-core";
-const SITE = "https://emberhall-zeta.vercel.app";
+const SITE = "https://hall.offstock.space";
 const OUT = process.argv[2];
 const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--hide-scrollbars"] });
 const p = await (await b.newContext({ viewport: { width: 1536, height: 864 }, deviceScaleFactor: 1.25 })).newPage();

@@ -5,7 +5,7 @@ const errs = [];
 p.on("pageerror", (e) => errs.push("pageerror: " + e.message));
 p.on("console", (m) => m.type() === "error" && errs.push("console: " + m.text().slice(0, 160)));
 for (const r of ["", "trade", "lend", "vault", "leaderboard", "liquidations", "faucet"]) {
-  await p.goto("https://emberhall-zeta.vercel.app/#/" + r, { waitUntil: "networkidle" }).catch(() => {});
+  await p.goto("https://hall.offstock.space/#/" + r, { waitUntil: "networkidle" }).catch(() => {});
   await p.waitForTimeout(2500);
   if (r === "vault") await p.screenshot({ path: process.argv[2] });
 }

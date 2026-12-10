@@ -17,7 +17,7 @@ Built for the Gnome Tavern hackathon. Testnet software; not affiliated with gno.
 
 | | |
 |---|---|
-| Live app | [emberhall-zeta.vercel.app](https://emberhall-zeta.vercel.app) |
+| Live app | [hall.offstock.space](https://hall.offstock.space) |
 | Network | gno.land testnet `onyx-1` (`https://rpc.onyx.testnets.gno.land:443`) |
 | Perp realm | [`gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/perp`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/perp) |
 | Lending realm | [`gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/pool`](https://onyx.testnets.gno.land/r/g1rjw4nel8mu4x90nxe5prl78x04q64vs2ukfmmf/hearth/pool) |
